@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Check instructions and workflow references
@@ -26,21 +26,85 @@ jobs:
       - name: Create loan-spread projects and exercise handoffs and upgrades
         if: success() || failure()
         run: python3 scripts/test_template.py -v
-      - name: Verify Codex instruction and skill discovery without inference
+      - name: Set up isolated clients for discovery checks
         if: success() || failure()
         run: |
-          export CODEX_HOME="$(mktemp -d)"
-          npx --yes @openai/codex@0.180.0 debug prompt-input > "$RUNNER_TEMP/prompt.json"
-          python3 - "$RUNNER_TEMP/prompt.json" <<'PY'
-          import json, pathlib, sys
+          mkdir -p "$RUNNER_TEMP/clients" "$RUNNER_TEMP/codex-home" "$RUNNER_TEMP/claude-home"
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/clients" @openai/codex@0.180.0 @anthropic-ai/claude-agent-sdk@latest
+          npm ls --prefix "$RUNNER_TEMP/clients" --depth=0
+      - name: Verify Codex project instructions and skill catalog
+        if: success() || failure()
+        run: |
+          export CODEX_HOME="$RUNNER_TEMP/codex-home"
+          export PATH="$RUNNER_TEMP/clients/node_modules/.bin:$PATH"
+          printf '[projects."%s"]\ntrust_level = "trusted"\n' "$PWD" > "$CODEX_HOME/config.toml"
+          codex debug prompt-input > "$RUNNER_TEMP/prompt.json"
+          timeout 60s python3 - "$RUNNER_TEMP/prompt.json" <<'PY'
+          import json, pathlib, subprocess, sys
           prompt = str(json.loads(pathlib.Path(sys.argv[1]).read_text()))
+          expected = {p.parent.name for p in pathlib.Path(".agents/skills").glob("*/SKILL.md")}
+          print("Skill names in prompt:", sorted(n for n in expected if n in prompt))
+          print("Catalog paths in prompt:", sorted(n for n in expected if f".agents/skills/{n}/SKILL.md" in prompt))
           assert "# Clo-Author research instructions" in prompt
-          found = [s.parent.name for s in pathlib.Path(".agents/skills").glob("*/SKILL.md") if str(s) in prompt]
-          print("Discovered", sorted(found))
-          assert {"discover", "analyze", "checkpoint"} <= set(found)
+          client = subprocess.Popen(["codex", "app-server"], stdin=subprocess.PIPE,
+                                    stdout=subprocess.PIPE, text=True)
+          def rpc(method, params, index=None):
+              msg = dict(method=method, params=params)
+              if index:
+                  msg["id"] = index
+              print(json.dumps(msg), file=client.stdin, flush=True)
+              if index:
+                  for line in client.stdout:
+                      result = json.loads(line)
+                      if result.get("id") == index:
+                          assert "error" not in result, result.get("error")
+                          return result["result"]
+                  raise RuntimeError("Codex client closed")
+          try:
+              rpc("initialize", {"clientInfo":{"name":"clo_author_check","version":"1.0.0"}}, 1)
+              rpc("initialized", {})
+              result = rpc("skills/list", {"cwds":[str(pathlib.Path.cwd())],"forceReload":True}, 2)["data"][0]
+              print("Skill catalog errors:", result.get("errors", []))
+              names = {s["name"] for s in result["skills"] if s["enabled"] and s["scope"] == "repo"}
+              print("Enabled project skills:", sorted(names))
+              assert expected == names, expected ^ names
+          finally:
+              client.stdin.close()
+              client.wait(timeout=10)
           PY
-      - name: Check Claude settings without inference
+      - name: Verify Claude Code imports, skills and agents without sending a prompt
         if: success() || failure()
         run: |
-          export CLAUDE_CONFIG_DIR="$(mktemp -d)"
-          npx --yes @anthropic-ai/claude-code@latest doctor
+          export CLAUDE_CONFIG_DIR="$RUNNER_TEMP/claude-home"
+          export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+          cat > "$RUNNER_TEMP/clients/check.mjs" <<'JS'
+          import {query} from '@anthropic-ai/claude-agent-sdk';
+          import {readdirSync} from 'node:fs';
+          import {basename} from 'node:path';
+          import assert from 'node:assert/strict';
+          const skills = readdirSync('.claude/skills');
+          const roles = readdirSync('.claude/agents').map(f => basename(f,'.md'));
+          let end;
+          const wait = new Promise(resolve => end = resolve);
+          async function* idle() {await wait;}
+          const session = query({prompt:idle(),options:{
+            cwd:process.cwd(), settingSources:['project'],persistSession:false,
+            systemPrompt:{type:'preset',preset:'claude_code'}
+          }});
+          try {
+            const commands = (await session.supportedCommands()).map(s=>s.name);
+            const agents = (await session.supportedAgents()).map(a=>a.name);
+            const available = (await session.reloadSkills()).skills.map(s=>s.name);
+            const usage = await session.getContextUsage({detail:'summary'});
+            const memory = usage.memoryFiles.map(m=>basename(m.path));
+            const missingSkills = skills.filter(n=>!commands.includes(n) && !available.includes(n));
+            const missingRoles = roles.filter(n=>!agents.includes(n));
+            console.log('Memory files',memory);
+            console.log('Project commands',skills.filter(n=>commands.includes(n)));
+            console.log('Missing skills',missingSkills,'missing agents',missingRoles);
+            assert.deepEqual(missingRoles,[]);
+            assert.deepEqual(missingSkills,[]);
+            assert(memory.includes('AGENTS.md') && memory.includes('CLAUDE.md'));
+          } finally {end();session.close();}
+          JS
+          timeout 70s node "$RUNNER_TEMP/clients/check.mjs"

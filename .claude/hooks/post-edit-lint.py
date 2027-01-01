@@ -14,6 +14,7 @@ Returns: Exit 0; findings as hookSpecificOutput.additionalContext
 
 from __future__ import annotations
 
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -38,13 +39,22 @@ def body(hook) -> None:
     if not LINTER.exists():
         raise HookError(f"linter missing: {LINTER}")
 
+    # On Windows, bare bash can resolve to the WSL launcher. Prefer Git Bash,
+    # which accepts the same drive paths as the Python hook.
+    bash = "bash"
+    if sys.platform == "win32":
+        git = shutil.which("git.exe")
+        if git:
+            git_bash = Path(git).parent.parent / "bin" / "bash.exe"
+            if git_bash.is_file():
+                bash = str(git_bash)
     result = subprocess.run(
-        ["bash", str(LINTER), str(path)],
-        capture_output=True, text=True, timeout=8,
+        [bash, LINTER.as_posix(), path.as_posix()],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=8,
     )
     report = result.stdout.strip()
-    if not report:
-        raise HookError(f"lint-scripts.sh produced no report (stderr: {result.stderr.strip()[:120]})")
+    if result.returncode or not report.startswith("=== LINT REPORT ==="):
+        raise HookError(f"lint-scripts.sh failed (exit {result.returncode}): {result.stderr.strip()[:120]}")
     if "Status: CLEAN" in report:
         hook.acted(f"clean: {path.name}")
         return

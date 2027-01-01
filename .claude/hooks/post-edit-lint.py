@@ -41,17 +41,15 @@ def body(hook) -> None:
 
     # On Windows, bare bash can resolve to the WSL launcher. Prefer Git Bash,
     # which accepts the same drive paths as the Python hook.
-    bash = "bash"
-    if sys.platform == "win32":
-        git = shutil.which("git.exe")
-        if git:
-            # Git Bash puts mingw64/bin ahead of Git's regular cmd directory.
-            base = Path(git).parent.parent
-            if base.name.lower() in ("mingw64", "mingw32", "clangarm64"):
-                base = base.parent
-            git_bash = base / "bin" / "bash.exe"
-            if git_bash.is_file():
-                bash = str(git_bash)
+    bash = shutil.which("bash") or "bash"
+    if sys.platform == "win32" and (git := shutil.which("git.exe")):
+        # Git may be in cmd, bin, or a runtime subdirectory such as ucrt64/bin.
+        base = Path(git).parent.parent
+        if base.name.lower() in ("ucrt64", "mingw64", "mingw32", "clangarm64", "usr"):
+            base = base.parent
+        git_bash = base / "bin" / "bash.exe"
+        if git_bash.is_file():
+            bash = str(git_bash)
     result = subprocess.run(
         [bash, LINTER.as_posix(), path.as_posix()],
         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=8,

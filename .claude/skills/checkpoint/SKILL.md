@@ -13,12 +13,14 @@ allowed-tools: Read,Grep,Glob,Write,Edit,Bash
 
 # Checkpoint: Session Handoff
 
+Respect the user's data restrictions. Never copy confidential content into personal memory, external sync or reports.
+
 Captures what happened in the current session and pushes it to three places (plus optionally a fourth):
 
-1. **Claude Code auto-memory** (`~/.claude/projects/.../memory/`) — learnings for future conversations
+1. **Root `MEMORY.md` and active plan** — shared by both tools
 2. **`SESSION_REPORT.md`** (project root) — append-only session log per `.claude/rules/logging.md`
 3. **`quality_reports/research_journal.md`** — agent-invocation trail
-4. **Obsidian vault** (optional, gated) — project-note journal, dashboard, daily journal
+4. **Obsidian vault** (only when configured and permitted) — project-note journal, dashboard, daily journal
 
 You are fast and minimal. One confirmation prompt, then save.
 
@@ -38,10 +40,10 @@ git diff --cached --stat
 ```
 
 Then scan:
-- `CLAUDE.md` header for the project name
+- Root `MEMORY.md`, the named active plan, its task list and referenced evidence
 - `quality_reports/plans/` for files modified today
 - `quality_reports/session_logs/` for files modified today (if the project uses session logs)
-- The conversation context for key decisions, corrections, or learnings that qualify for auto-memory
+- The conversation context for key decisions, corrections, or learnings to preserve in shared memory
 
 ### Step 2: Detect Obsidian Configuration
 
@@ -85,29 +87,19 @@ Present a compact summary:
 
 **Ask the user:** "Look right? I'll save all of this." Wait for confirmation or edits.
 
-Skip confirmation if invoked with `--auto` or the user said "just do it".
+For `--dry-run`, stop after the preview without writing or syncing anything. Skip confirmation if invoked with `--auto` or the user said "just do it".
 
 ### Step 4: Save Everything
 
-Execute all saves. Each section is independent — if one fails, the others still run.
+Apply the flags below before saving. Skip external and optional steps in unattended work. Save other requested records even if one fails.
 
-#### 4a. Claude Code Auto-Memory
+#### 4a. Shared project memory
 
-Check existing memory files first — update rather than duplicate.
-
-**Qualifies for memory:**
-- User corrections or preferences (`feedback` type)
-- Project state that isn't in git (`project` type)
-- External references discovered (`reference` type)
-- User profile updates (`user` type)
-
-**Does NOT go in memory** (per auto-memory rules):
-- Code patterns, file paths, architecture
-- Git history (derivable from `git log`)
-- Debugging solutions (the fix is in the code)
-- Ephemeral task details
-
-Write/update memory files with the standard frontmatter, then update `MEMORY.md` index.
+Update the root snapshot and active plan per `.claude/rules/logging.md`. Preserve approved
+scope, reasons, failed attempts, pending decisions and unverified work. Check the linked
+evidence and leave one precise next step. Save these first so optional integrations can fail
+without losing progress. Claude may also remember personal preferences locally. Never require
+access to a user's private memory directory. Report any failed save.
 
 #### 4b. SESSION_REPORT.md
 
@@ -137,7 +129,7 @@ Entry format (per `.claude/rules/logging.md`):
 
 #### 4c. quality_reports/research_journal.md
 
-Append only if agent work happened this session (writer, coder, strategist, etc.). Entry format per `logging.md`:
+Append only for unlogged agent work this session (writer, coder, strategist, etc.). Entry format per `logging.md`:
 
 ```markdown
 ### YYYY-MM-DD HH:MM — [Agent Name]
@@ -187,7 +179,7 @@ Checkpoint saved:
 - Memory: [updated/created N files | no changes]
 - SESSION_REPORT.md: [entry added]
 - research_journal.md: [entry added | skipped — no agent work]
-- Dashboard: [refreshed]
+- Dashboard: [refreshed / skipped / failed]
 - Obsidian: [entry added to Project Name | not configured]
 ```
 
@@ -198,7 +190,7 @@ Checkpoint saved:
 | Flag | Effect |
 |------|--------|
 | `--auto` | Skip user confirmation, just save |
-| `--memory-only` | Only update Claude Code memory |
+| `--memory-only` | Only update root project memory and the active plan |
 | `--scaffold-only` | Update memory + SESSION_REPORT + research_journal, skip Obsidian |
 | `--dry-run` | Show what would be saved, don't save |
 | `--setup-obsidian` | Walk the user through creating `.claude/state/obsidian-config.md` from the example template |
@@ -235,7 +227,7 @@ Do NOT run this on every checkpoint — only when the user explicitly opts in.
 - **Never invent progress.** Only log what actually happened — from git, conversation, or user confirmation.
 - **Be fast.** The whole checkpoint should take under 60 seconds including user confirmation.
 - **Don't duplicate.** Check existing memory files before creating new ones. Check if today's journal entry already covers this project.
-- **Respect meta-governance.** Fork users get memory + SESSION_REPORT + research_journal out of the box. Obsidian integration is opt-in and gated behind local config.
+- **Respect meta-governance.** Project users get memory + SESSION_REPORT + research_journal out of the box. Obsidian integration is opt-in and gated behind local config.
 - **`.claude/state/obsidian-config.md` is local-only.** It contains user-specific paths and mappings; `.gitignore` keeps it out of commits.
 - **Dashboard is source of truth** for Obsidian project stages (when Obsidian is active). Don't contradict it.
 - **Memory is for future conversations.** Don't save things only useful right now.

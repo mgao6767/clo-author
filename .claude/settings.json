@@ -8,20 +8,13 @@
       "Bash(git branch *)",
       "Bash(git add *)",
       "Bash(git commit *)",
-      "Bash(git push *)",
       "Bash(git pull *)",
       "Bash(git fetch *)",
       "Bash(git checkout *)",
       "Bash(git merge *)",
       "Bash(git stash *)",
-      "Bash(gh pr *)",
-      "Bash(gh run *)",
-      "Bash(gh api *)",
       "Bash(gh pr list *)",
       "Bash(gh pr view *)",
-      "Bash(gh pr merge *)",
-      "Bash(gh pr create *)",
-      "Bash(gh repo *)",
       "Bash(xelatex *)",
       "Bash(TEXINPUTS=*)",
       "Bash(BIBINPUTS=*)",
@@ -47,7 +40,11 @@
       "Bash(git push upstream*)",
       "Bash(git push --force*)",
       "Bash(git reset --hard*)",
-      "Bash(rm -rf *)"
+      "Bash(rm -rf *)",
+      "Read(./private/**)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Edit(./data/raw/**)"
     ]
   },
   "hooks": {

@@ -1,23 +1,12 @@
-# Meta-Governance: This Repository's Dual Nature
+# Project and template boundaries
 
-This repository is both a working project and a public template for empirical economics research. It can be adapted to adjacent fields (finance, accounting, marketing, management) by customizing the domain profile and journal profiles.
+This paper owns its research and history. Keep safe, durable project knowledge in the
+private project repository. Keep local configuration, temporary work and restricted
+data outside version control. Never copy a paper's files back to the template.
 
-## Working Project
-- We develop research papers, seminars, guides, and documentation
-- We accumulate project-specific learnings and institutional context (UAB)
-- We test and iterate on the architecture itself
-
-## Public Template
-- Others fork this repo to run their own research workflows
-- They share the same pipeline (identify → estimate → write → submit) and tools (LaTeX, R/Python/Julia, Beamer)
-- Field-specific differences (journals, methods, conventions) are handled by `.claude/references/domain-profile.md` and `.claude/references/journal-profiles.md`
-
-## The One Rule
-
-Before committing, ask: **would another empirical researcher forking this repo benefit from this?**
-
-- **Yes** → commit (workflow patterns, skills, agents, rules, templates)
-- **No** → keep local in `.claude/state/` (machine paths, tool versions, institutional requirements, API keys)
+Maintain the template in a separate checkout. Its default tree must contain only
+reusable infrastructure, blank project records and documentation. Run the template
+tests there before releasing. Never publish a paper checkout as a template.
 
 ## Learning Promotion
 

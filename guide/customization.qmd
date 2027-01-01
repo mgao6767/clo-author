@@ -7,40 +7,13 @@ A small set of configuration files control how the system behaves. This page wal
 
 ---
 
-# CLAUDE.md --- The Project Constitution {#sec-claude-md}
+# Shared project settings {#sec-claude-md}
 
-`CLAUDE.md` sits at the project root and loads at the start of every session. It is the single highest-priority file --- Claude reads it before anything else. Keep it lean: 100--150 lines of short directives and pointers.
-
-## What goes in it
-
-| Section | Purpose |
-|---------|---------|
-| Project metadata | Name, institution, field, branch |
-| Core principles | 8 bullets (approve before pipelines, verify after, scope, single source of truth, quality gates, worker-critic pairs, understand before you ship, auto-memory) |
-| Getting started | First steps: fill the placeholders, run `scripts/install-hooks.sh`, then `/discover interview` or `/new-project` |
-| Folder structure | Where data, scripts, paper, and reports live |
-| Compilation commands | `latexmk` invocations for paper and talks |
-| Quality thresholds | Commit (80), PR (90), submission (95) |
-| Skills quick reference | Table of 13 slash commands |
-| Beamer environments | Custom environments for your talk preamble |
-| Output organization | `by-script` (default) or `by-purpose` |
-| Current project state | Status of paper, data, replication, talk |
-
-## What does not go in it
-
-Detailed rules, agent definitions, coding standards, table formatting --- those live in `.claude/rules/` and `.claude/references/`. If CLAUDE.md exceeds ~150 lines, Claude starts ignoring instructions silently.
-
-## Filling the template
-
-The template ships with bracketed placeholders. Replace each one:
-
-```markdown
-**Project:** [YOUR PROJECT NAME]         # e.g., "Minimum Wage and Employment"
-**Institution:** [YOUR INSTITUTION]       # e.g., "Vanderbilt University"
-**Field:** [YOUR FIELD]                   # e.g., "Labor Economics"
-```
-
-The Beamer environments table and current project state table follow the same pattern --- replace the bracketed entries with your own values. Delete rows you do not use.
+Claude imports `AGENTS.md` via `CLAUDE.md`. Codex reads `AGENTS.md` directly.
+Set the working title, institution, field, language and output organization
+(`by-script` or `by-purpose`) in root `MEMORY.md`. Keep the snapshot brief.
+Link the active plan, evidence and decisions there. Record detailed conventions,
+including custom Beamer environments, in the domain profile.
 
 ---
 
@@ -212,7 +185,7 @@ Each file specifies:
 - **Naming conventions** --- files, functions, variables, constants
 - **Prohibited patterns** --- `setwd()`, `rm(list = ls())`, `T`/`F` instead of `TRUE`/`FALSE`, `sapply()` instead of `vapply()`, `attach()`/`detach()`, `<<-`
 
-The Coder agent reads the relevant standards file before writing any code. The coder-critic checks compliance and deducts points for violations. CLAUDE.md declares the project language; if none is declared, the default is R.
+The Coder agent reads the relevant standards file before writing any code. The coder-critic checks compliance and deducts points for violations. MEMORY.md declares the project language; if none is declared, the default is R.
 
 ---
 
@@ -235,7 +208,7 @@ To reweight a component, change its `weight` here and the matching `QUALITY_WEIG
 
 The paper's packages and layout live in `paper/preambles/header.tex`, which `main.tex` loads right after `\documentclass` with `\input{preambles/header}`. Add your packages and notation macros there, not in `main.tex`. `/tools upgrade` copies `header.tex` only when the project has none, so your edits survive an upgrade.
 
-Table 1, the table and figure wrappers, and section order are specified once, in `.claude/rules/paper-organization.md`; `/paper-format` applies them. Where table and figure files go follows the `Output organization` setting in CLAUDE.md.
+Table 1, the table and figure wrappers, and section order are specified once, in `.claude/rules/paper-organization.md`; `/paper-format` applies them. Where table and figure files go follows the `Output organization` setting in MEMORY.md.
 
 ---
 
@@ -251,7 +224,7 @@ paths:
 ---
 ```
 
-That is `paper-organization.md`: it enters context when Claude opens a `.tex` file and stays out otherwise. CLAUDE.md plus the always-loaded rules ship at 679 lines, and `scripts/check_scaffold.py` fails above 700. When you add a rule, scope it with `paths:` unless it truly applies to every task. See [Rules & Invariants](rules.qmd#sec-rule-files) for what each file covers.
+That is `paper-organization.md`: it enters context when Claude opens a `.tex` file and stays out otherwise. For the combined startup instructions, `scripts/check_scaffold.py` fails above 700. When you add a rule, scope it with `paths:` unless it truly applies to every task. See [Rules & Invariants](rules.qmd#sec-rule-files) for what each file covers.
 
 ---
 
@@ -426,7 +399,7 @@ Abandon at any point. Move the folder to `ARCHIVE/abandoned_[name]/` with a brie
 
 ## Auto-memory
 
-Claude Code's built-in memory system saves corrections and preferences automatically. When you correct Claude ("that's UAB, not Emory"), it stores the correction in `.claude/projects/.../memory/MEMORY.md` and applies it in future sessions. You can also explicitly ask Claude to remember or forget something.
+Local auto-memory is optional. Put durable, non-sensitive project corrections in the shared records.
 
 ## Session logging
 
@@ -448,7 +421,7 @@ Context windows fill up. When they do, Claude auto-compacts by summarizing the c
 3. **Aim for 5--10 turn focused sessions.** Long sessions drift.
 4. **Start fresh between phases.** Do not carry discovery residue into execution.
 
-After compaction or a new session, Claude reads the most recent checkpoint artifacts, CLAUDE.md, the latest plan, and recent git history to reconstruct context.
+After compaction or a new session, start with root memory, its named active plan and the working tree.
 
 ## The `/checkpoint` skill
 

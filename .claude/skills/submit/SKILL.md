@@ -26,7 +26,10 @@ Output: Ranked list of 3 target journals with rationale.
 Save to `quality_reports/journal_recommendations_[date].md`
 
 ### `/submit package` — Build Replication Package
-Assemble AEA-compliant replication package.
+Assemble the replication package. Check redistribution rights for each file.
+For restricted inputs or derived data provide acquisition and reconstruction
+instructions. Exclude them and any secrets, confidential reports or revealing logs.
+Never upload a package as part of this skill.
 
 **Agents:** Coder + Verifier
 
@@ -59,7 +62,9 @@ Full verification + score enforcement + submission checklist.
 
 Workflow:
 1. Run comprehensive review if not done recently
-2. Run replication audit
+2. Run replication audit from clean outputs. Check the claim-source map against
+   run records and the underlying tables and plotted series. Run `/tools validate-bib`.
+   Report any unavailable checks. Unresolved evidence or disclosure issues block readiness.
 2b. Run `/coherence --strict` (deterministic layer): blocking and minor findings must both be zero
 3. Check the submission gate — aggregate >= 95, every component >= 80, every non-conditional
    component scored, and the understanding gate (INV-26), which `score.py` runs as a pass/fail command:

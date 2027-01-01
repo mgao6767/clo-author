@@ -66,6 +66,10 @@ Using `templates/decision-record.md`, record:
 - **Key assumptions:** What must hold for this question to be answerable
 - **What would invalidate:** What would force a pivot (e.g., "if the policy change turns out to have been anticipated")
 
+Update root `MEMORY.md` with confirmed project details, the question, intended contribution,
+links to these outputs and the next decision. Mark tentative choices as proposed.
+On an existing paper preserve agreed settings and link superseding decisions.
+
 ### `/discover lit [topic]` — Literature Review
 Search and synthesize academic literature.
 
@@ -75,7 +79,7 @@ Search and synthesize academic literature.
 Workflow:
 1. Read `.claude/references/domain-profile.md` for field journals and seminal references
 2. Check `master_supporting_docs/` for uploaded papers
-3. Read `bibliography_base.bib` for papers already in the project
+3. Read `Bibliography_base.bib` for papers already in the project
 4. Dispatch Librarian to search:
    - Top-5 journals (AER, Econometrica, QJE, JPE, REStud)
    - Field journals from domain-profile.md

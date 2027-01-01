@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -32,7 +33,7 @@ failures: list[str] = []
 
 
 def run_hook(name: str, payload, project: Path, raw: str | None = None):
-    env = {**os.environ, "CLAUDE_PROJECT_DIR": str(project), "HOME": str(project / "_home")}
+    env = {**os.environ, "CLAUDE_PROJECT_DIR": str(project), "HOME": str(project / "_home"), "USERPROFILE": str(project / "_home")}
     stdin = raw if raw is not None else json.dumps(payload)
     proc = subprocess.run(
         [sys.executable, str(HOOKS / name)], input=stdin,
@@ -57,7 +58,7 @@ def check(label: str, condition: bool, detail: str = "") -> None:
 
 
 def new_project() -> Path:
-    root = Path(tempfile.mkdtemp(prefix="clo-hooktest-"))
+    root = Path(tempfile.mkdtemp(prefix="clo hooktest-"))
     (root / ".claude" / "state").mkdir(parents=True)
     (root / "_home").mkdir()
     return root
@@ -124,6 +125,11 @@ def test_session_guard() -> None:
 
     code, out, _ = run_hook("session-guard.py", {"tool_name": "Write", "tool_input": {"file_path": str(p / "paper" / "x.tex")}}, p)
     check("freeze: write inside allowed path passes", code == 0 and not out.strip())
+
+    guards.write_text(json.dumps({"freeze": {"active": True, "allowed_paths": ["paper"]}}))
+    for path in ("paper2/a.tex", "paper/../data/a.tex", "outside/.claude/a.tex"):
+        code, out, _ = run_hook("session-guard.py", {"tool_name": "Edit", "tool_input": {"file_path": path}}, p)
+        check(f"freeze: denied {path}", code == 0 and '"deny"' in out, out[:200])
 
     guards.write_text(json.dumps({"careful": {"active": True}}))
     code, out, _ = run_hook("session-guard.py", {"tool_name": "Bash", "tool_input": {"command": "rm -rf data"}}, p)
@@ -206,7 +212,7 @@ if __name__ == "__main__":
     # Point the real-settings check at a scratch copy so it never writes state into the repo.
     REPO_COPY = new_project()
     (REPO_COPY / ".claude" / "settings.json").write_text((REPO / ".claude" / "settings.json").read_text())
-    os.symlink(HOOKS, REPO_COPY / ".claude" / "hooks")
+    shutil.copytree(HOOKS, REPO_COPY / ".claude" / "hooks")
 
     for test in (test_post_edit_lint, test_protect_files, test_session_guard,
                  test_compaction_pair, test_hook_health, test_real_settings_resolve):

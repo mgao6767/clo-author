@@ -176,7 +176,7 @@ writeLines(tex_output, here("paper", "tables", "04_estimation", "reg_main_specif
 
 ### File Naming
 
-Folders follow the **Output Organization** setting in CLAUDE.md. The default, by-script, names each folder after the script that writes it (`tables/04_estimation/` for `scripts/R/04_estimation.R`), per `paper-organization.md` §6. With by-purpose (`tables/robustness/`), the script must name the file it writes, since `verify.py` traces an exhibit by folder name first and then by finding its filename in a script.
+Folders follow the **Output Organization** setting in MEMORY.md. The default, by-script, names each folder after the script that writes it (`tables/04_estimation/` for `scripts/R/04_estimation.R`), per `paper-organization.md` §6. With by-purpose (`tables/robustness/`), the script must name the file it writes, since `verify.py` traces an exhibit by folder name first and then by finding its filename in a script.
 
 Within a folder: `{table_type}_{content_description}.tex`
 

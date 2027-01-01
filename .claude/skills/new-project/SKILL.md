@@ -48,8 +48,12 @@ Phase 5: Submission (depends on Phase 4, score >= 95)
 
 ### Step 0: Enter Plan Mode
 
-Before any work begins:
-1. **Enter plan mode** — use `EnterPlanMode`
+For a fresh plan use `templates/research-plan.md` and link it in root `MEMORY.md`.
+For a resumed run verify the existing approval, task states and required pauses per
+`.claude/rules/workflow.md`. Continue at the first ready task. Do not restart discovery.
+
+Before a new run:
+1. **Enter plan mode** where available, otherwise present a written plan
 2. **Create the project folder structure** — `data/raw/`, `data/cleaned/`, `scripts/R/`, `paper/sections/`, `paper/figures/`, `paper/tables/`, etc.
 3. **Draft a high-level plan** — what phases are needed, estimated scope
 4. **Save to disk** — `quality_reports/plans/YYYY-MM-DD_new-project.md`

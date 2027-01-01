@@ -92,6 +92,7 @@ Before presenting the draft:
 - [ ] All tables/figures referenced actually exist in `paper/tables/` or `paper/figures/`
 - [ ] Results narrated correctly for output type (tables, event study figures, counterfactuals)
 - [ ] Personal style guide loaded (not template) — or user prompted to run `/write style-guide`
+- [ ] Reconcile claims to run IDs, precise table cells or plotted data and source passages using the bundled template. Flag unverified claims and conflicting evidence.
 - [ ] Claim-source map produced for all numerical claims (`quality_reports/claim_source_map_{project}.md`)
 - [ ] Results/Conclusion only drafted after verifying actual output files exist
 

@@ -37,7 +37,7 @@ python3 scripts/deepread.py                    # full paper
 Run from the project root. Defaults are `--root .` and `--paper paper`.
 Output: `quality_reports/deepread/YYYY-MM-DD_report.md`.
 
-**Always run `--dry-run` first.** It prints the segment list, the agent count,
+**Always run `--dry-run` first.** Show the projection. Only proceed with explicit approval of the Codex calls, permitted manuscript access and an active ChatGPT subscription login. Never trigger from another workflow. If unavailable, offer a standalone peer review. It prints the segment list, the agent count,
 and the projected token cost, and warns above the 2.5M budget.
 
 | Flag | Effect |

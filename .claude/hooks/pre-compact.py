@@ -25,7 +25,7 @@ from datetime import datetime
 import hashlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _hooklib import emit, run  # noqa: E402
+from _hooklib import emit, find_active_plan, run  # noqa: E402
 
 
 
@@ -41,51 +41,12 @@ def get_session_dir() -> Path:
     return session_dir
 
 
-def find_active_plan(project_dir: str) -> dict | None:
-    """Find the most recent non-completed plan."""
-    plans_dir = Path(project_dir) / "quality_reports" / "plans"
-    if not plans_dir.exists():
-        return None
-
-    plan_files = sorted(plans_dir.glob("*.md"), key=lambda f: f.stat().st_mtime, reverse=True)
-
-    for plan_file in plan_files[:3]:  # Check last 3 plans
-        content = plan_file.read_text()
-
-        # Skip completed plans
-        if "COMPLETED" in content.upper():
-            continue
-
-        # Extract status
-        status = "in_progress"
-        if "APPROVED" in content.upper():
-            status = "approved"
-        elif "DRAFT" in content.upper():
-            status = "draft"
-
-        # Find current task (first unchecked item)
-        current_task = None
-        for line in content.split("\n"):
-            if "- [ ]" in line:
-                current_task = line.replace("- [ ]", "").strip()
-                break
-
-        return {
-            "plan_path": str(plan_file),
-            "plan_name": plan_file.name,
-            "status": status,
-            "current_task": current_task
-        }
-
-    return None
-
-
-def extract_recent_decisions(project_dir: str, limit: int = 3) -> list[str]:
+def extract_recent_decisions(project_dir: Path, limit: int = 3) -> list[str]:
     """Bullets under **Decisions:** in the newest SESSION_REPORT.md entry."""
     report = Path(project_dir) / "SESSION_REPORT.md"
     if not report.exists():
         return []
-    entries = re.split(r"(?m)^## ", report.read_text(errors="replace"))
+    entries = re.split(r"(?m)^## ", report.read_text(encoding="utf-8", errors="replace"))
     if len(entries) < 2:
         return []
     block = re.search(r"\*\*Decisions:\*\*\s*\n((?:\s*-.*\n?)+)", entries[-1])
@@ -140,7 +101,7 @@ def format_compaction_message(plan_info: dict | None, decisions: list[str]) -> s
 
 def body(hook) -> None:
     trigger = hook.payload.get("trigger", "auto")
-    project_dir = str(hook.project_dir())
+    project_dir = hook.project_dir()
 
     plan_info = find_active_plan(project_dir)
     decisions = extract_recent_decisions(project_dir)

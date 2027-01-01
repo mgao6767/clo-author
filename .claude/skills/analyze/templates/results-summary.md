@@ -6,9 +6,19 @@
 
 ---
 
+## Run log
+
+Append one entry per attempt. Link the approved plan, strategy and codebook.
+
+- Run ID, date, baseline or alternative, planned or exploratory:
+- Input vintage or fingerprint, script version (include uncommitted changes), command:
+- Environment, package versions and seed if stochastic:
+- Sample, filters, estimator, controls, fixed effects, weights, inference:
+- Outcome, evidence path, checks performed, discrepancy or failure and next step:
+
 ## Paper-to-Code Naming Map
 
-| Paper Symbol | Code Name | Description |
+| Paper Symbol | Code Name | Definition, source field, timing and units |
 |-------------|-----------|-------------|
 | $Y_{it}$ | [name] | [outcome] |
 | $D_{it}$ | [name] | [treatment] |

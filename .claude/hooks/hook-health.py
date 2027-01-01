@@ -50,9 +50,10 @@ def configured_hooks(root: Path) -> list[dict]:
             for group in groups:
                 for h in group.get("hooks", []):
                     cmd = h.get("command", "")
-                    m = re.search(r'([^\s"\']*\.claude/hooks/[^\s"\']+)', cmd.replace('"$CLAUDE_PROJECT_DIR"', str(root)).replace("$CLAUDE_PROJECT_DIR", str(root)))
+                    # Match the project-relative suffix before expanding a root with spaces.
+                    m = re.search(r'(\.claude/hooks/[^\s"\']+)', cmd)
                     if m:
-                        found.append({"event": event, "script": Path(m.group(1)), "command": cmd})
+                        found.append({"event": event, "script": root / m.group(1), "command": cmd})
     return found
 
 

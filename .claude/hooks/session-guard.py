@@ -41,7 +41,7 @@ def load_guards(project_dir: Path) -> dict:
         ) from None
 
 
-def check_freeze(tool_name: str, tool_input: dict, guards: dict) -> tuple:
+def check_freeze(tool_name: str, tool_input: dict, guards: dict, root: Path) -> tuple:
     """Check if the edit/write is allowed by freeze guard."""
     freeze = guards.get("freeze", {})
     if not freeze.get("active", False):
@@ -54,18 +54,12 @@ def check_freeze(tool_name: str, tool_input: dict, guards: dict) -> tuple:
     if not file_path:
         raise HookError(f"{tool_name} payload has no tool_input.file_path; freeze can't check it")
 
-    project_dir = os.environ.get("CLAUDE_PROJECT_DIR", "")
-
-    # .claude/ is always editable
-    if "/.claude/" in file_path or file_path.endswith("/.claude"):
-        return True, ""
-
-    # Check against allowed paths
+    root = root.resolve()
+    target = (root / file_path).resolve()
     allowed = freeze.get("allowed_paths", [])
-    for allowed_path in allowed:
-        # Resolve relative to project dir
-        full_allowed = os.path.join(project_dir, allowed_path)
-        if file_path.startswith(full_allowed):
+    for directory in [".claude", *allowed]:
+        base = (root / directory).resolve()
+        if base.is_relative_to(root) and target.is_relative_to(base):
             return True, ""
 
     return False, (
@@ -88,7 +82,7 @@ DESTRUCTIVE_PATTERNS = [
 ]
 
 
-def check_careful(tool_name: str, tool_input: dict, guards: dict) -> tuple:
+def check_careful(tool_name: str, tool_input: dict, guards: dict, _root: Path) -> tuple:
     """Check if the bash command is allowed by careful guard."""
     careful = guards.get("careful", {})
     if not careful.get("active", False):
@@ -131,7 +125,7 @@ def body(hook) -> None:
         hook.skip("no active guards")
 
     for check in (check_freeze, check_careful):
-        allowed, message = check(tool_name, tool_input, guards)
+        allowed, message = check(tool_name, tool_input, guards, hook.project_dir())
         if not allowed:
             deny(message)
             hook.acted(message)

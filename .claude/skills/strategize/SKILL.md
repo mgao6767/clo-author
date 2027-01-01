@@ -73,6 +73,10 @@ If research spec, literature review, or data assessment are missing, the Strateg
    - **Key assumptions:** What must hold (parallel trends, exclusion restriction, continuity, etc.)
    - **What would invalidate:** What findings would force a strategy change (pre-trends failure, weak first stage, manipulation at cutoff)
 
+Link the strategy memo and decision record from root `MEMORY.md`. Distinguish a
+proposal from a researcher-approved design. If the design changes, retain the prior
+memo and record which decision it supersedes, when and why.
+
 ### `/strategize pap [spec]` — Pre-Analysis Plan
 Draft a pre-analysis plan following AEA/OSF/EGAP standards.
 

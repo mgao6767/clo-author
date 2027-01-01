@@ -120,7 +120,8 @@ Surface findings as "Suggested Learnings" at the end of the pipeline summary:
 - [HIGH-PERF] description → Suggested action
 ```
 
-**NEVER auto-append to MEMORY.md.** Present suggestions. User approves or rejects. Approved learnings are saved via the auto-memory system.
+Ask before promoting workflow suggestions. Record approved project preferences in root
+`MEMORY.md`. Routine status checkpoints do not require promotion.
 
 ## What You Do NOT Do
 

@@ -35,7 +35,7 @@ Thirteen files in `.claude/rules/` govern the system. Each file has a clear scop
 
 Six rules load in every session: `content-invariants`, `logging`, `meta-governance`, `quality`, `understanding`, and `workflow`. The other seven (`agents`, `content-standards`, `lifecycle`, `paper-organization`, `permissions`, `revision`, `working-paper-format`) carry `paths:` frontmatter and load when Claude reads a matching file --- the paper rules on `paper/**` or a `.tex` file, the pipeline rules on `.claude/agents/**` or `quality_reports/**`.
 
-The reason is cost: every always-loaded line is paid for in every session, whether or not the task needs it. Together with `CLAUDE.md`, the always-loaded rules come to 679 lines, down from 1,817, and `scripts/check_scaffold.py` fails if they exceed a 700-line budget. Because a scoped rule loads only on a matching read, the agents and skills that depend on one name it explicitly: the writer-critic and verifier read `paper-organization.md` and `working-paper-format.md`, the orchestrator reads `permissions.md` and `lifecycle.md`, and `/revise` reads `revision.md`.
+The reason is cost: every always-loaded line is paid for in every session, whether or not the task needs it. For root instructions and always-loaded rules, `scripts/check_scaffold.py` fails if they exceed a 700-line budget. Because a scoped rule loads only on a matching read, the agents and skills that depend on one name it explicitly: the writer-critic and verifier read `paper-organization.md` and `working-paper-format.md`, the orchestrator reads `permissions.md` and `lifecycle.md`, and `/revise` reads `revision.md`.
 
 ## What each file governs
 
@@ -92,7 +92,7 @@ These are non-negotiable. Violations produce deductions, not suggestions. Critic
 | INV-15 | All packages loaded at top, before any computation | Code | coder-critic, verifier | -3 |
 | INV-16 | No absolute paths; use `here()` / `pathlib.Path` / `joinpath(@__DIR__)` | Code | coder-critic, verifier | -5 |
 | INV-17 | No growing vectors in loops; pre-allocate or vectorize | Code | coder-critic | -3 |
-| INV-18 | Output files go to the path specified in CLAUDE.md | Code | coder-critic | -3 |
+| INV-18 | Output files go to the path specified in MEMORY.md | Code | coder-critic | -3 |
 | INV-19 | No prohibited functions (`setwd()`, `rm(list=ls())`, `install.packages()`, `attach()`) | Code | coder-critic, verifier | -5 |
 | INV-20 | Talk notation matches paper exactly | Talk | storyteller-critic | -5 |
 | INV-21 | Every claim on a slide is traceable to the paper | Talk | storyteller-critic | -5 |

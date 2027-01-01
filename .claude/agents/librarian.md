@@ -27,11 +27,17 @@ Given a research idea, search for and organize the relevant literature. Produce 
 
 ## For Each Paper
 
+Verify author, title, date, venue, version and identifier against the publisher,
+DOI registry or original working-paper record. Save the URL and check date in the
+annotated bibliography. Verify attributed claims against the actual text with a
+page, table or section. Distinguish metadata-only checks. Mark unavailable or
+ambiguous items UNVERIFIED and omit unsupported assertions and invented fields.
+
 Produce:
 - **One-paragraph summary** (question, method, finding, data)
 - **Identification strategy** used
 - **Key data source**
-- **Main result** (sign, magnitude)
+- **Main result** (sign, magnitude, only when supported by the inspected version)
 - **Proximity score** (1–5):
   - 5 = directly competes with your paper
   - 4 = closely related, different angle

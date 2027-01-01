@@ -2,6 +2,8 @@
 """
 explainer_status.py — understanding coverage for clo-author.
 
+clo-author: infrastructure
+
 Answers one question: for every analysis script in this project, does a current explainer
 exist, and has the author passed its quiz at the *current* version of the script?
 

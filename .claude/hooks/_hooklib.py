@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -118,6 +119,36 @@ class Hook:
             # The log is diagnostics, not function; a read-only checkout
             # must not turn every hook run into an error.
             pass
+
+
+def find_active_plan(root: Path) -> dict | None:
+    """Both compaction hooks follow the same project-owned pointer, even after a clone."""
+    plans = root / "quality_reports" / "plans"
+    memory = root / "MEMORY.md"
+    text = memory.read_text(encoding="utf-8") if memory.is_file() else ""
+    match = re.search(r"(?im)^- Active plan:[ \t]*(.*)$", text)
+    if match:
+        path = root / match[1].strip().strip("`")
+        if (path.parent != plans or path.suffix != ".md" or not path.is_file()
+                or path.resolve().parent != plans.resolve()
+                or not path.resolve().is_relative_to(root.resolve())):
+            return None  # Explicitly inactive or missing. Never revive an unrelated plan.
+        candidates = [path]
+    else:
+        # Legacy papers have no pointer. Keep recovery bounded.
+        candidates = sorted(plans.glob("*.md"), key=lambda p: p.stat().st_mtime, reverse=True)[:3]
+
+    for path in candidates:
+        body = path.read_text(encoding="utf-8", errors="replace")
+        status = re.search(r"(?im)^\s*Status:\s*(DRAFT|APPROVED|COMPLETED)\b", body.replace("*", ""))
+        state = status[1].lower() if status else "unknown"
+        if state == "completed":
+            continue
+        task = next((line.strip()[6:] for line in body.splitlines()
+                     if line.strip().startswith("- [ ] ")), None)
+        return {"plan_path": str(path.relative_to(root)), "plan_name": path.name,
+                "status": state, "current_task": task}
+    return None
 
 
 def emit(obj: dict) -> None:

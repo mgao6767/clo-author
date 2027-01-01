@@ -25,7 +25,7 @@ never overwrites an existing dashboard (use `--fresh` to force), so a refresh up
 2. **Scan scripts:** `find scripts/ -type f -name "*.R" -o -name "*.py" -o -name "*.jl"` — list with status.
 3. **Scan quality reports:** `find quality_reports/ -type f` — timeline entries.
 4. **Scan plans:** `find quality_reports/plans/ -type f` — active plans with status from frontmatter.
-5. **Read CLAUDE.md:** Extract project name, target journal, paper status.
+5. **Read MEMORY.md:** Extract project name, target journal, paper status.
 6. **Read git log:** Recent commits for history section.
 7. **Preserve changelog:** Never overwrite existing changelog entries — only append.
 8. **Preserve research content:** Overview (question, causal chain, contributions, risks), identification strategy, literature — these are authored content. Refresh operational sections only unless `create` mode.

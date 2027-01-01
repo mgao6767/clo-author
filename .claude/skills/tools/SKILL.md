@@ -30,7 +30,7 @@ open project_dashboard.html
 The dashboard scans the entire project — paper sections, data, scripts, quality reports, bibliography, plans — and renders an interactive HTML overview. Regenerate it after any significant work.
 
 ### `/tools commit [message]` — Git Commit
-Stage changes, create commit, optionally create PR and merge.
+Stage changes and create a commit. Push, open a PR or merge only on explicit instruction.
 - Run git status to identify changes
 - Stage relevant files (never stage .env or credentials)
 - Run `python3 scripts/score.py --gate commit`. If it fails, stop and report which components pull
@@ -56,13 +56,16 @@ Note: `paper/latexmkrc` configures XeLaTeX, TEXINPUTS, and BIBINPUTS. Falls back
 
 ### `/tools validate-bib` — Bibliography Validation
 Cross-reference all \cite{} keys in paper and talk files against Bibliography_base.bib.
-Report: missing entries, unused entries, duplicate keys.
+Report missing entries, unused entries, duplicate keys and UNVERIFIED flags.
+Separate key matching from metadata and claim verification. Follow the source checks
+in `.claude/agents/librarian.md` for cited works. Report coverage and outstanding
+items explicitly. A compiled bibliography alone cannot validate a reference.
 
 ### `/tools lint [file|dir]` — Mechanical Code Linting
 Run grep-based checks on R/Python/Julia scripts against the coding standards' prohibited patterns. Catches mechanical violations before the coder-critic's judgment review.
 
 ```bash
-"$CLAUDE_PROJECT_DIR"/.claude/hooks/lint-scripts.sh [target]
+bash .claude/hooks/lint-scripts.sh [target]
 ```
 
 - **Single file:** `/tools lint scripts/02_estimate.R`
@@ -101,7 +104,7 @@ Run grep-based checks on R/Python/Julia scripts against the coding standards' pr
 - The coder-critic focuses on judgment (strategy alignment, numerical plausibility, design); this catches the grep-able stuff
 
 ### `/tools journal` — Research Journal
-Regenerate the research journal timeline from quality reports and git history.
+Read the append-only research journal. Use `python3 scripts/pipeline.py traces` for a derived view. Never reconstruct scores from Git history.
 Shows chronological record of agent actions, phase transitions, scores, decisions.
 
 ### `/tools context` — Context Status
@@ -109,58 +112,31 @@ Show current context status and session health.
 Check context usage, whether auto-compact is approaching, what state will be preserved.
 
 ### `/tools deploy` — Deploy Guide Site
-Render Quarto guide site and publish to GitHub Pages.
+Only on explicit request, review the public content, then render the Quarto guide and publish to GitHub Pages.
 ```bash
 cd guide && quarto publish gh-pages --no-browser
 ```
 
 ### `/tools learn` — Extract Learnings
-Extract reusable knowledge from the current session. Auto-memory handles corrections automatically; this is for multi-step workflows worth turning into a full skill.
+Extract reusable knowledge from the current session. Record project corrections in root `MEMORY.md`; this is for multi-step workflows worth turning into a full skill.
 
 ### `/tools upgrade` — Upgrade Clo-Author Infrastructure
-Upgrade an existing project to the latest clo-author architecture.
+Use a **separate clean checkout** of https://github.com/mgao6767/clo-author at the
+desired reviewed revision. The paper must be clean. Confirm the previous template commit
+or tag from the paper's records. If unknown, show a manual comparison only.
 
-The scaffold is more than `.claude/`: the gates run from scripts in `scripts/`, the commit gate from
-`.githooks/`. An upgrade that replaces only `.claude/` leaves skills calling scripts that are missing
-or out of date. Show the user the plan below and wait for approval before deleting anything.
+From the paper root, preview with
+`python3 ../clo-author/scripts/update_template.py OLD_REV`.
+Review the patch, skipped paths and local customizations with the researcher. Only on
+approval run the same command with `--apply`. If the client cannot write Git metadata
+or skill directories, leave the reviewed command for the researcher.
 
-```
-Step 1: DOWNLOAD
-  - git clone --depth=1 https://github.com/hugosantanna/clo-author.git into a temp directory
-
-Step 2: PRESERVE USER CUSTOMIZATIONS
-  - .claude/references/domain-profile.md if filled in (not just placeholders)
-  - custom journal profiles the user added to journal-profiles.md
-  - .claude/settings.local.json (personal; restored as is)
-  - from the OLD .claude/settings.json, only what the user added: allow entries missing from the
-    new settings.json, and hooks whose command is not under .claude/hooks/. Do NOT restore the old
-    file over the new one: it would bring back retired hooks (e.g. post-edit-lint.sh) and drop new
-    fields such as the guards' "onFailure": "block".
-
-Step 3: REPLACE THE SCAFFOLD
-  - .claude/       delete and copy the new one; restore Step 2's files; put the user's added allow
-                   entries and hooks into settings.local.json, not settings.json
-  - scripts/       copy every top-level file from the release's scripts/ whose first lines carry
-                   "clo-author: infrastructure", plus scripts/deepread_prompts/. Overwrite only
-                   files that carry the marker in the user's copy too, or do not exist yet
-  - .githooks/     copy, then run scripts/install-hooks.sh
-  - paper/preambles/header.tex   copy only if the project has none
-  - templates/     copy new files; ask before overwriting changed ones
-
-Step 4: DO NOT TOUCH
-  - user analysis code: scripts/R/, scripts/python/, any script without the marker
-  - paper/ (except a missing header.tex), data/, explorations/, quality_reports/
-  - CLAUDE.md, Bibliography_base.bib, README.md, .gitignore
-
-Step 5: VERIFY AND REPORT
-  - python3 scripts/check_scaffold.py and python3 scripts/test_hooks.py must pass
-  - list what changed (agents, skills, rules, scripts), what was preserved, and where the user's
-    old settings entries went; read the release's CHANGELOG.md entries since the old version
-  - remove the temp directory
-```
-
-**No git merge. No upstream remote.** The user's analysis code is never overwritten: only files that
-carry the infrastructure marker are replaced.
+The script stages only additions and updates to shared infrastructure whose Git version
+matches the old template. Never replace directories, delete files or merge unrelated histories.
+Review settings, profiles, ignore rules, retired files and skipped changes manually.
+Inspect `git diff --cached`, run `python3 scripts/check_scaffold.py`,
+`python3 scripts/test_hooks.py` and `python3 scripts/test_scripts.py`.
+Report any unresolved changes. Record the new template revision after acceptance.
 
 ---
 

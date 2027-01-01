@@ -23,32 +23,14 @@ You can enter at any stage. Each phase produces structured output saved to `qual
 
 ---
 
-## Step 1: Fork & Clone
+## Start a paper
 
-```bash
-gh repo fork hugosantanna/clo-author --clone
-cd clo-author
-```
+Create a private repository from the clean template or its ZIP as described in the README.
+Run `claude` or `codex` in the new project, then start with
+`/discover interview [topic]` or `$discover interview [topic]`.
+Both update the same root `MEMORY.md`. The rest of this guide describes Claude Code.
 
-## Step 2: Start Claude Code
-
-```bash
-claude
-```
-
-Using VS Code? Open the Claude Code panel instead. Everything works the same.
-
-## Step 3: Paste the Starter Prompt
-
-Fill in the **bolded placeholders** with your project details:
-
-> I am starting a new empirical research project in **[YOUR FIELD]** on **[YOUR TOPIC]**.
-> Read CLAUDE.md and help me set up the project structure.
-> Start with `/discover lit [YOUR TOPIC]`.
-
-Claude reads the configuration, fills in your project details, and starts the literature search. It stops for your approval before multi-agent pipeline runs (`/new-project`, `/analyze`, `/write full`, `/revise`) and changes across many files.
-
-## Step 4: Start Working
+## Start Working
 
 Once setup is done, describe what you need:
 
@@ -80,11 +62,11 @@ Everything else is optional --- explore when you're ready.
 ---
 
 ::: {.callout-note collapse="true" title="Day 1 Checklist"}
-- [ ] Fork the repo and clone it locally
+- [ ] Create a new paper repository
 - [ ] Run `scripts/install-hooks.sh` once, so git runs the pre-commit checks
 - [ ] Run `claude` in the project directory
-- [ ] Paste the starter prompt (fill in your project details)
-- [ ] Wait for Claude to customize `CLAUDE.md` for your project, then check what it filled in
+- [ ] Describe the research idea
+- [ ] Wait for Claude to customize `MEMORY.md` for your project, then check what it filled in
 - [ ] Ask Claude to do something: "Review my paper" or `/discover lit [topic]`
 - [ ] Watch it work and review the output (pipeline runs show you a plan to approve first)
 
@@ -96,7 +78,7 @@ That's it. Everything else --- agents, hooks, rules --- runs automatically in th
 
 If you prefer to configure things yourself instead of letting Claude handle it:
 
-**Customize CLAUDE.md** --- Open `CLAUDE.md` and replace all `[BRACKETED PLACEHOLDERS]`:
+**Customize MEMORY.md** --- Open `MEMORY.md` and replace all `[BRACKETED PLACEHOLDERS]`:
 
 1. **Project name and institution**
 2. **Folder structure** (adjust to your layout)

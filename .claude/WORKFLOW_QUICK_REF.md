@@ -1,6 +1,6 @@
 # Workflow Quick Reference
 
-**Model:** Contractor (you direct, Claude orchestrates via dependency graph)
+Start with root `MEMORY.md` and the named plan. In Codex use `$name` for `/name`.
 
 ---
 
@@ -28,7 +28,7 @@ Enter at any stage. Use `/new-project` for the full pipeline.
 
 ---
 
-## The 10 Commands
+## Common commands
 
 | Command | What It Does |
 |---------|-------------|
@@ -49,13 +49,13 @@ Enter at any stage. Use `/new-project` for the full pipeline.
 
 | Score | Gate | What It Means |
 |-------|------|--------------|
-| >= 95 | Submission | Ready for top-5 (all components >= 80) |
+| >= 95 | Submission | Also requires coverage, verification and the understanding gate |
 | >= 90 | PR | Ready to merge (minor polish recommended) |
 | >= 80 | Commit | Ready to commit (address major issues before submission) |
 | < 80 | **Blocked** | Must fix critical/major issues |
 | -- | Advisory | Talks: reported only, non-blocking |
 
-Weighted aggregate: Literature 10% + Data 10% + Identification 25% + Code 15% + Paper 25% + Polish 10% + Replication 5%
+See `python3 scripts/score.py` for weights and current gate status.
 
 ---
 

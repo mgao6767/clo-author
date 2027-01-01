@@ -16,7 +16,7 @@
 **Strategy memo:** [path or "not found"]
 **Domain profile:** [loaded / not found]
 **Coding standards:** [R / Python / Julia — loaded from .claude/references/coding-standards-{lang}.md]
-**Language:** [R / Python / Julia — from CLAUDE.md, default R]
+**Language:** [R / Python / Julia — from MEMORY.md, default R]
 **Paper type:** [reduced-form / structural / theory+empirics / descriptive]
 
 ### Strategic Alignment
@@ -56,7 +56,7 @@
 ### Output Plan
 **Tables:** [list planned tables with filenames]
 **Figures:** [list planned figures with filenames]
-**Output directory:** [paper/tables/ and paper/figures/ — confirm by-script or by-purpose from CLAUDE.md]
+**Output directory:** [paper/tables/ and paper/figures/ — confirm by-script or by-purpose from MEMORY.md]
 
 ### Feasibility Assessment
 **Blockers:** [any issues that prevent implementation — missing data, unavailable packages, unclear spec]

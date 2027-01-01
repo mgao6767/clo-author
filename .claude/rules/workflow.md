@@ -63,6 +63,30 @@ Agents in the same PARALLEL_GROUP run concurrently when their REQUIRES are met. 
 - **Verification retries:** max 2 attempts
 - Never loop indefinitely
 
+### Extended work on an approved objective
+
+Use the existing plan as the task list (see `templates/research-plan.md`). Record approval
+and limits in the plan. Point root `MEMORY.md` at it. Break work into dependency-ordered
+tasks with expected artifacts and acceptance checks. Never expand the approved scope.
+
+1. Before starting a task, mark it running on disk with its inputs, proposed command,
+   attempt count and intended output. On restart check for a live job, partial artifacts
+   and changed inputs. Validate existing outputs before rerunning. Preserve prior versions.
+2. Run the smallest reproducible step, compare to the acceptance checks, then try to
+   disprove the result (sample counts, joins, timing, units, alternative explanation).
+   Correct routine execution errors within scope. Keep independent reviews and gates.
+3. Record the actual command, outcome, discrepancies, evidence paths and next step
+   after each attempt. Update memory at milestones and before stopping. Leave the box
+   unchecked until verified. Keep a blocked item's reason and exact decision needed.
+4. Defer design, sample, interpretation, referee disagreements and all pipeline approval
+   points to the researcher. Continue other ready, approved tasks. Never bypass permissions.
+5. Stop a task on the same failure twice or no progress. Keep the limits above across
+   interruptions. Stop the run when done, nothing is ready, a global approval or privacy
+   issue blocks work, or the agreed time, task or subscription limit is reached.
+   Check time before each step. Never poll indefinitely, purchase usage or auto-restart.
+6. Report verified outputs and checks, failed or unfinished work, decisions needed and
+   the first safe next action. Leave changes local unless explicitly told to commit.
+
 ### Simplified Mode (R Scripts / Explorations)
 
 For standalone R scripts, simulations, and explorations — use the simplified loop:
@@ -85,7 +109,7 @@ No multi-agent reviews. Just: write, test, verify quality >= 80.
 
 When user says "just do it" / "handle it":
 - Skip final approval pause
-- Auto-commit if `python3 scripts/score.py --gate commit` passes
+- Commit only if requested and `python3 scripts/score.py --gate commit` passes
 - Still run the full verify-review-fix loop
 - Still present the summary
 
@@ -135,7 +159,7 @@ always runs the full pipeline.
 
 **Before `/compact` or session end:**
 Run `/checkpoint`. It handles:
-1. Auto-memory updates (user corrections, project state, references, user profile)
+1. Update the plan and root `MEMORY.md` (local auto-memory is optional)
 2. `SESSION_REPORT.md` append per `logging.md`
 3. `quality_reports/research_journal.md` append
 4. (Optional) Obsidian project note if `.claude/state/obsidian-config.md` is configured
@@ -148,8 +172,6 @@ The pre-compact hook reminds you of this checklist.
 
 ### Session Recovery
 
-After compaction or a resume, the SessionStart hook (`post-compact-restore.py`) prints the active plan,
-the pipeline state, and the latest `SESSION_REPORT.md` entry; read the files it names and check
-`git status` before continuing. In a fresh session, start from `quality_reports/pipeline_state.json`
-and the most recent plan in `quality_reports/plans/` — structured state is more reliable than
-reconstructing it from prose logs.
+Follow the startup sequence in `AGENTS.md`. The Claude restore hook supplies hints.
+The named plan and research journal take precedence over cached state. A completed phase
+does not prove the next one was approved.

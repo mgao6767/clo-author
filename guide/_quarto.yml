@@ -23,8 +23,6 @@ website:
         href: hooks.qmd
       - text: "Customization"
         href: customization.qmd
-      - text: "What's New"
-        href: changelog.qmd
     right:
       - icon: github
         href: https://github.com/hugosantanna/clo-author

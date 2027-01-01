@@ -213,6 +213,8 @@ def test_check_scaffold():
     root = Path(tempfile.mkdtemp(prefix="clo-scaffold-"))
     shutil.copytree(REPO / ".claude", root / ".claude", ignore=shutil.ignore_patterns("state"))
     shutil.copy(REPO / "CLAUDE.md", root)
+    shutil.copy(REPO / "AGENTS.md", root)
+    shutil.copytree(REPO / ".agents", root / ".agents")
     (root / "scripts").mkdir()
     for f in (REPO / "scripts").glob("*.py"):
         shutil.copy(f, root / "scripts")

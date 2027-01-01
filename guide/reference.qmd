@@ -168,7 +168,7 @@ subtitle: "Every command, what it dispatches, and what it produces"
 
 | Mode | Description |
 |------|-------------|
-| default | Single-language analysis (R by default, or as declared in `CLAUDE.md`) |
+| default | Single-language analysis (R by default, or as declared in `MEMORY.md`) |
 | `--dual [lang1,lang2]` | Parallel analysis in two languages with cross-language comparison |
 
 **Agents dispatched:**
@@ -560,8 +560,8 @@ Each subcommand is lightweight --- no multi-agent orchestration.
 | `context` | Show current context usage and session health. Check whether auto-compact is approaching. |
 | `dashboard [--open]` | Alias kept for [`/dashboard`](#dashboard): runs `generate_dashboard.py` and opens the page by default. |
 | `deploy` | Render Quarto guide site and publish to GitHub Pages. |
-| `learn` | Extract reusable knowledge from the current session into auto-memory. |
-| `upgrade` | Upgrade to the latest clo-author release. Shows the plan and waits for approval. Replaces `.claude/` (keeps the domain profile, custom journal profiles, and `settings.local.json`; your additions to `settings.json` move into `settings.local.json`), the scaffold scripts in `scripts/` marked `clo-author: infrastructure` plus `scripts/deepread_prompts/`, and `.githooks/` (then runs `install-hooks.sh`). Copies `paper/preambles/header.tex` only if missing. Never touches your analysis scripts, `paper/`, or `data/`. Finishes by running `check_scaffold.py` and `test_hooks.py`. See [Upgrading](user-guide.qmd#sec-upgrading). |
+| `learn` | Extract reusable knowledge from the current session for the project. |
+| `upgrade` | Preview and selectively stage shared changes from a separate template checkout. See the repository README. |
 
 **What to do next:** Run `validate-bib` before commits to catch broken citations. Run `lint` before `/review --code` to clear mechanical violations. Run `/dashboard` after any significant work to refresh the project overview.
 
@@ -665,7 +665,7 @@ Destructive command guard. Blocks Bash commands matching dangerous patterns befo
 2. Detect Obsidian configuration (`.claude/state/obsidian-config.md`).
 3. Draft a compact checkpoint summary: what happened, memory updates, scaffold updates, Obsidian updates.
 4. Present for user confirmation (one prompt, not five).
-5. Save to all targets in parallel: auto-memory, SESSION_REPORT, research journal, Obsidian (if configured), dashboard refresh.
+5. Save root `MEMORY.md` and the active plan, append session and journal entries, then refresh optional integrations as configured.
 6. Confirm what was saved.
 
 **Flags:**
@@ -673,7 +673,7 @@ Destructive command guard. Blocks Bash commands matching dangerous patterns befo
 | Flag | Effect |
 |------|--------|
 | `--auto` | Skip user confirmation, save immediately |
-| `--memory-only` | Only update Claude Code auto-memory |
+| `--memory-only` | Update shared memory and the active plan only |
 | `--scaffold-only` | Memory + SESSION_REPORT + research journal, skip Obsidian |
 | `--dry-run` | Show what would be saved without saving |
 | `--setup-obsidian` | Walk through creating `.claude/state/obsidian-config.md` from the example template |
@@ -682,7 +682,7 @@ Destructive command guard. Blocks Bash commands matching dangerous patterns befo
 
 **Output artifacts:**
 
-- `~/.claude/projects/.../memory/` --- auto-memory files for future conversations.
+- Root `MEMORY.md` and the active plan remain available to either tool.
 - `SESSION_REPORT.md` (project root) --- append-only session log entry.
 - `quality_reports/research_journal.md` --- agent-invocation trail (only if agent work happened).
 - Obsidian vault updates (only if configured): project-note journal entry, dashboard row, daily journal.

@@ -15,6 +15,10 @@ Run end-to-end data analysis by dispatching the **Coder** (analysis), **Data-eng
 
 ## Workflow
 
+For extended work use the approved plan and bounded loop in `.claude/rules/workflow.md`.
+Check data terms before access. Use authorized local scripts and disclosure-safe aggregates.
+Keep sensitive intermediates local and ignored, including saved models and figure data.
+
 ### Step 1: Pre-Code Report (mandatory)
 Before writing any code, the Coder must output a structured report proving it read the strategy inputs:
 
@@ -22,7 +26,7 @@ Before writing any code, the Coder must output a structured report proving it re
 ## Pre-Code Report
 **Strategy memo:** [path or "not found"]
 **Domain profile:** [loaded / not found]
-**Language:** [R / Python / Julia — from CLAUDE.md]
+**Language:** [R / Python / Julia — from MEMORY.md]
 **Paper type:** [reduced-form / structural / theory+empirics / descriptive]
 
 **Identification strategy:** [one sentence from memo]
@@ -48,7 +52,10 @@ If raw data provided, dispatch **Data-engineer** first:
 - Handle missing values, construct variables per strategy memo
 - Generate summary statistics table
 - Create publication-quality descriptive figures
-- Save cleaned data, codebook, and figures
+- Save cleaned data, codebook, and figures. Link the safe codebook in root `MEMORY.md`.
+  Record source, vintage, access terms, keys, join cardinality, missingness and exclusion counts.
+  Define units, timing, lags and transformations, including currency basis, information
+  availability dates and winsorisation thresholds where relevant.
 
 ### Step 3: Main Analysis
 Dispatch **Coder** agent:
@@ -157,7 +164,12 @@ dir.create("paper/figures", recursive = TRUE, showWarnings = FALSE)
 
 ## Results Summary (Mandatory Artifact)
 
-Every analysis run MUST produce `results_summary.md` containing:
+Append each attempted specification to the run log in the results summary template,
+including errors, nulls, reversals and abandoned alternatives with reasons. Give each
+attempt a stable ID and preserve previous output versions. Update the active plan as
+you go. If a run fails, record the failure without populating estimates.
+
+Every successful analysis run MUST produce `results_summary.md` containing:
 - All point estimates with standard errors and significance levels
 - Sample sizes for each specification
 - Key summary statistics (means, medians, standard deviations of main variables)

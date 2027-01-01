@@ -34,12 +34,15 @@ def find_project_root(start=None):
 # ---------- Scanners ----------
 
 def scan_metadata(root):
-    """Extract project metadata from CLAUDE.md."""
+    """Read shared project metadata, falling back to legacy CLAUDE.md."""
     meta = {"title": "", "institution": "", "field": "", "status": {}}
-    claude_md = root / "CLAUDE.md"
-    if not claude_md.exists():
-        return meta
-    text = claude_md.read_text(errors="replace")
+    text = ""
+    for name in ("MEMORY.md", "CLAUDE.md"):
+        path = root / name
+        if path.is_file():
+            text = path.read_text(encoding="utf-8", errors="replace")
+            if "**Project:**" in text:
+                break
 
     m = re.search(r"\*\*Project:\*\*\s*(.+)", text)
     if m:

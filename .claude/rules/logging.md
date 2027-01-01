@@ -1,5 +1,18 @@
 # Logging
 
+## Shared memory
+
+Maintain root `MEMORY.md` as a short current snapshot (aim for one screen).
+Keep the project settings, contribution, active plan path, last verified result,
+open decisions and next action. Link details instead of copying them. Use
+`- Active plan: quality_reports/plans/NAME.md` or `- Active plan: none`.
+Keep the plan status on its own line as `Status: DRAFT`, `Status: APPROVED`
+or `Status: COMPLETED`. Preserve prior plans. Use `templates/decision-record.md`
+under `quality_reports/decisions/` for dated choices, alternatives, reasons,
+and superseding decisions. Link the strategy memo, codebook, run records and
+response tracker when available. Keep scratch notes in ignored session_logs.
+Record only safe metadata. A checkpoint never requires a commit.
+
 ## Session Report
 Append to `SESSION_REPORT.md` at end of session or before context compression.
 **Rules:** Append only. Bullet points. Include file paths and commit hashes when available.

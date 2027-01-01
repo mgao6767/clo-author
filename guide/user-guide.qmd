@@ -243,7 +243,7 @@ Rewind keeps failed exploration out of context, saving tokens and avoiding confu
 
 **Symptom:** Claude forgets what you were working on.
 
-1. Point Claude to the plan: "Read `quality_reports/plans/[latest].md`"
+1. Point Claude to the plan: "Read root `MEMORY.md` and the active plan it names."
 2. Check the session report: "Read the latest entry in `SESSION_REPORT.md`"
 3. The `post-compact-restore.py` hook should print recovery info automatically. See [Hooks & Automation](hooks.qmd#post-compact-restore) for details.
 
@@ -259,16 +259,4 @@ Rewind keeps failed exploration out of context, saving tokens and avoiding confu
 
 ## Upgrading {#sec-upgrading}
 
-Run `/tools upgrade` to upgrade your project to the latest clo-author version. It shows you the plan before changing anything, then:
-
-- replaces `.claude/`, keeping your domain profile, custom journal profiles, and `settings.local.json`; anything you added to `settings.json` moves into `settings.local.json`
-- replaces the scaffold scripts in `scripts/` (files marked `clo-author: infrastructure`) and `scripts/deepread_prompts/`
-- copies `.githooks/` and runs `scripts/install-hooks.sh`
-- copies `paper/preambles/header.tex` only if you have none, and adds new `templates/` files (asking before overwriting changed ones)
-- runs `python3 scripts/check_scaffold.py` and `python3 scripts/test_hooks.py`, then reports what changed
-
-::: {.callout-note}
-**Your files are safe.** The upgrade never touches your analysis scripts (anything without the infrastructure marker), `paper/` (beyond adding a missing `header.tex`), `data/`, `explorations/`, `quality_reports/`, CLAUDE.md, or your bibliography.
-:::
-
-**Manual alternative:** Download the [latest release](https://github.com/hugosantanna/clo-author/releases), replace `.claude/`, `.githooks/`, and the marked scripts in `scripts/` with the new ones, then run `scripts/install-hooks.sh` and `python3 scripts/check_scaffold.py`. Your CLAUDE.md stays yours --- the infrastructure reads whatever paths you have there.
+Run `/tools upgrade` or `$tools upgrade` with the previous template revision. Follow the README to preview changes from a separate checkout. Review custom files separately.

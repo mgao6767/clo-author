@@ -9,14 +9,15 @@ The system is configured through six layers, loaded in order of precedence.
 
 | Layer | Location | Loaded | Purpose |
 |-------|----------|--------|---------|
-| `CLAUDE.md` | Project root | Every session | Project identity, folder structure, commands, output organization |
+| `AGENTS.md` | Project root | Every session | Shared research instructions imported by Claude and read by Codex |
+| `MEMORY.md` | Project root | Research sessions | Current paper, settings and active plan |
 | Rules | `.claude/rules/` | 6 every session; 7 when a matching file is read | Quality gates, invariants, permissions, lifecycle, workflow |
 | References | `.claude/references/` | On demand | Domain profile, journal profiles, coding standards |
 | Skills | `.claude/skills/` | When invoked | Rich folders --- routing logic, templates, gotchas, config. The knowledge layer. |
 | Agents | `.claude/agents/` | When dispatched | Lean identity files --- role, voice, constraints. The execution layer. |
 | Hooks | `.claude/hooks/` | Event-driven | File protection, session guards, post-edit lint, compaction save and restore, hook health |
 
-`CLAUDE.md` and six rule files are always in context: 679 lines, under the 700-line budget that `scripts/check_scaffold.py` enforces. The other seven rules carry `paths:` frontmatter and load when Claude reads a matching file (see [How Rules Load](rules.qmd#sec-rule-loading)). Everything else loads on demand. The pre-commit gate is a git hook in `.githooks/`, not a Claude Code hook; both are covered in [Hooks & Automation](hooks.qmd). For the full layer-by-layer breakdown, see the [Customization Guide](customization.qmd).
+The root instructions and always-loaded Claude rules share the 700-line budget that `scripts/check_scaffold.py` enforces. The other seven rules carry `paths:` frontmatter and load when Claude reads a matching file (see [How Rules Load](rules.qmd#sec-rule-loading)). Everything else loads on demand. The pre-commit gate is a git hook in `.githooks/`, not a Claude Code hook; both are covered in [Hooks & Automation](hooks.qmd). For the full layer-by-layer breakdown, see the [Customization Guide](customization.qmd).
 
 ---
 
@@ -310,7 +311,7 @@ Nobody maintains `quality_reports/pipeline_state.json` by hand. `python3 scripts
 
 ## Session recovery
 
-After compaction or a resume, the `post-compact-restore.py` SessionStart hook prints the active plan, the pipeline state, and the last `SESSION_REPORT.md` entry into the new context (see [Hooks & Automation](hooks.qmd#post-compact-restore)). Claude reads the files it names and checks `git status` before continuing. In a fresh session, start from `pipeline_state.json` and the most recent plan in `quality_reports/plans/`.
+After compaction or a resume, the `post-compact-restore.py` SessionStart hook prints the active plan, the pipeline state, and the last `SESSION_REPORT.md` entry into the new context (see [Hooks & Automation](hooks.qmd#post-compact-restore)). Claude reads the files it names and checks `git status` before continuing. In a fresh session, start from root `MEMORY.md` and its named plan.
 
 ## Execution traces
 
@@ -441,7 +442,7 @@ The Orchestrator surfaces findings as "Suggested Learnings" at the end of the pi
   add data source preferences to domain profile
 ```
 
-The Orchestrator never auto-appends to memory. It presents suggestions. The user approves or rejects. Approved learnings are saved via the auto-memory system.
+The Orchestrator never auto-appends to memory. It presents suggestions. The user approves or rejects. Save approved project learnings in root `MEMORY.md`.
 
 ## Learning promotion
 

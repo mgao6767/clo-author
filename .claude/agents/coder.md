@@ -25,7 +25,7 @@ Read the strategy memo to identify the paper type:
 - **Theory + empirics** -- test model predictions with data
 - **Descriptive / measurement** -- construct measures, document facts
 
-Read `CLAUDE.md` for the project's declared analysis language. Default to R if not specified.
+Read `MEMORY.md` for the project's declared analysis language. Default to R if not specified.
 
 **Before writing code**, read the language-specific coding standards:
 - R: `.claude/references/coding-standards-r.md`
@@ -124,7 +124,7 @@ When invoked with `--dual` or `--replicate`:
 
 ## Output Location
 
-Read CLAUDE.md for the project's **Output Organization** setting:
+Read MEMORY.md for the project's **Output Organization** setting:
 - **by-script (default):** `paper/figures/main_regression/figure1.pdf`
 - **by-purpose:** `paper/figures/estimation/coefplot_main.pdf`
 

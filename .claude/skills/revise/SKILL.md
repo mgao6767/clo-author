@@ -32,7 +32,11 @@ Structure point-by-point referee responses with classification, agent routing pe
 | **MINOR** | → Writer agent | Draft fix directly |
 
 ### Step 3: Build Tracking Document
-Save to `quality_reports/referee_response_tracker.md` with:
+Append a section to `quality_reports/referee_response_tracker.md` per journal and
+round using the bundled template. Preserve earlier rounds and original reports.
+On resumption update the existing round by comment ID. Link carryovers, evidence
+and revised manuscript locations. Recheck each promised change before closure.
+Keep simulated reports separate. Include:
 - Summary counts per referee
 - Action items by priority (HIGH: new analysis, MEDIUM: clarification, FLAGGED: disagreements, LOW: minor)
 
@@ -44,7 +48,7 @@ Save to `quality_reports/referee_response_tracker.md` with:
 ### Step 5: Draft Response Letter
 Generate LaTeX response letter with:
 - Summary of major changes
-- Point-by-point responses with exact referee quotes
+- Point-by-point responses with exact referee quotes where permitted, otherwise use comment IDs
 - Color-coded responses
 - Page/section references for each change
 
@@ -53,7 +57,7 @@ When DISAGREE: open with acknowledgment, provide evidence, offer partial concess
 
 ### Step 7: Save Outputs
 1. Tracker: `quality_reports/referee_response_tracker.md`
-2. Response letter: `quality_reports/referee_response_[journal]_[date].tex`
+2. Response letter: `quality_reports/referee_response_[journal]_[round]_[date].tex`
 3. Revised sections: `paper/sections/` (for CLARIFICATION/REWRITE items)
 
 ---

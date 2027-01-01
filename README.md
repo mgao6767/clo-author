@@ -1,47 +1,57 @@
 # Clo-Author
 
-[![Version](https://img.shields.io/github/v/release/hugosantanna/clo-author?style=flat-square&color=b44dff&label=version)](CHANGELOG.md)
+One private repository per paper. Start with an idea in Claude Code or Codex. Both use the same research workflows, plans, evidence and decisions.
 
-A Claude Code scaffold for empirical economics research, from literature review to journal submission. Twenty-five agents draft, critique, and referee the work, and scripts enforce the quality gates.
+## Start a paper
 
-Guide: [hsantanna.org/clo-author](https://hsantanna.org/clo-author/)
+**GitHub.** Once the clean template is on the default branch and **Settings → Template repository** is enabled, choose **Use this template → Create a new repository**. Choose private and leave **Include all branches** off. Clone the new repository. A fork would bring the template's history with it.
 
----
-
-## To Get Started
+**From a checkout.** Use a clean, reviewed template revision, never a working paper. Run in Git Bash, WSL, macOS or Linux. Choose an unused directory.
 
 ```bash
-# Fork and clone
-gh repo fork hugosantanna/clo-author --clone
-cd clo-author
-
-# Open Claude Code (terminal, VS Code, or JetBrains)
-claude
+git rev-parse HEAD
+mkdir ../loan-spreads &&
+  git archive --format=tar --output=../loan-spreads/template.tar HEAD &&
+  cd ../loan-spreads && tar -xf template.tar && rm template.tar &&
+  git init -b main && git add . && git commit -m "Start loan spreads study"
 ```
 
-Then:
+On Windows you can also extract a clean branch ZIP into a new folder and run the Git commands there. Record the printed source commit or the template release tag in [MEMORY.md](MEMORY.md) for upgrades. In the new paper, review the settings and run `bash scripts/install-hooks.sh` once per clone if you want the Git checks. This sets the repository's hooks path.
 
-```
-I am starting a research project on [YOUR TOPIC]. Read CLAUDE.md and help me set up.
-```
+Use Git, Python 3.10+ as `python3` and Bash for the hooks. On Windows use WSL or Git Bash with UTF-8 Python. Add the analysis language you use (R by default, Python or Julia), XeLaTeX and latexmk when compiling, and Quarto for slides if needed.
 
-Claude reads the config and gets to work. It asks for your approval before multi-agent pipeline runs and changes across many files. Works in the terminal, VS Code extension, or JetBrains.
+## Describe the idea
 
----
+Start either client in the paper's root after reviewing project instructions, permissions and hooks. Sign in with your existing eligible plan. Confirm subscription login and disable paid overages in the account if applicable. The template requires no API key, second client or scheduled service.
 
-## Setup
+| | Claude Code | Codex |
+|---|---|---|
+| Start | `claude` and check `/status` | `codex login` with ChatGPT, then `codex` |
+| Interview | `/discover interview Do bank funding shocks affect loan spreads?` | `$discover interview Do bank funding shocks affect loan spreads?` |
+| Full pipeline | `/new-project [topic]` | `$new-project [topic]` |
+| Save progress | `/checkpoint` | `$checkpoint` |
 
-1. Fill in `CLAUDE.md` — replace `[BRACKETED PLACEHOLDERS]` with your project details
-2. Fill in `.claude/references/domain-profile.md` — your field, journals, data, methods. Or run `/discover interview` to do it interactively.
-3. Configure your language — R is the default. Python and Julia also supported.
+The interview fills in root memory and the [domain profile](.claude/references/domain-profile.md), then records the research specification and choices. You can also edit those files directly. Review the working title, field, analysis language, contribution, data rights and identification before approving a plan. Use only synthetic or permitted data. Keep restricted inputs outside the agent's reach. Git ignores common local data and credentials but cannot control what a client reads or a script prints.
 
-**Other fields:** Economics by default. Adapts to labor, public, health, development, trade, IO, and other applied fields by customizing the domain profile and journal profiles.
+## Switch clients or return months later
 
----
+Checkpoint in one client, close it and open the **same checkout** in the other. No commit is needed on one machine. Across machines, transfer reviewed project changes through your private repository and restore permitted data separately.
+
+> Resume from MEMORY.md. Check the active plan against the files. Tell me the last verified result, the first ready task and any decision you need from me. Continue within the existing approval.
+
+The plan carries attempts, dependencies and checks. The journal feeds `python3 scripts/pipeline.py status`. Decisions, run records and claim maps stay in `quality_reports/`. Read older session summaries only for missing context. A native chat resume cannot transfer another tool's conversation.
+
+## Extended work
+
+Use the existing skill or give the task directly. Ask for a [plan](templates/research-plan.md), review it and approve a bounded set of tasks. For example, after agreeing on the data and design, send this in either client.
+
+> I approve tasks T1–T3 in quality_reports/plans/spreads.md. Reproduce Table 2 and run the two specified robustness checks. Stop after these tasks or at 07:00 Sydney time tomorrow, whichever comes first. Leave the sample and identification fixed. Record each attempt, including failures, and checkpoint before stopping. Defer substantive decisions, continue independent work and report the evidence and next action. No commits or external calls.
+
+The [workflow](.claude/rules/workflow.md) limits retries and review rounds. Time limits in prompts are best effort. Check permissions in a short trial first. Quotas, approval prompts, sleep and interruptions can end a run. Reopen and verify partial work before continuing. Nothing runs after the client exits.
 
 ## Commands
 
-18 skills, each with modes:
+In Codex replace the leading slash with `$` (e.g. `$review --peer`). Select the repository entry in `/skills` if names collide.
 
 | Skill | What It Does |
 |-------|-------------|
@@ -53,155 +63,44 @@ Claude reads the config and gets to work. It asks for your approval before multi
 | `/paper-format` | Apply the paper house style: floats, Table 1, wrappers, section order |
 | `/review` | Quality review — routes by target (paper, code, peer) |
 | `/coherence` | Internal-consistency audit: references, numbers vs. tables, notation |
-| `/deepread` | Deep technical read on Codex, no Claude tokens (runs only when you type it) |
+| `/deepread` | Optional technical read via Codex CLI, explicit opt-in |
 | `/explain` | Explainer and quiz for agent-written analysis code |
 | `/revise` | R&R cycle: classify referee comments and route fixes |
 | `/talk` | Presentations (Quarto RevealJS or Beamer) |
 | `/submit` | Journal targeting, replication package, final gate |
 | `/tools` | Utilities: commit, compile, validate-bib, journal, deploy, upgrade |
 | `/dashboard` | Generate or refresh the single-page HTML project dashboard |
-| `/checkpoint` | Session handoff: saves progress to memory + Obsidian |
-| `/freeze` | Lock directories from accidental edits |
-| `/careful` | Block destructive shell commands |
+| `/checkpoint` | Save the shared handoff, optionally sync Obsidian |
+| `/freeze` | Limit edits to selected directories (Claude hook) |
+| `/careful` | Guard destructive shell commands (Claude hook) |
 
----
+[CLAUDE.md](CLAUDE.md) imports [AGENTS.md](AGENTS.md). Codex entries in `.agents/skills/` point to the original `.claude/skills/` workflows. Claude loads its own hooks, scoped rules and 25 agent roles. Codex uses the role briefs with its available tools. Freeze and careful are advisory in Codex. The shared Git checks work for either client. A self-review cannot replace an independent critic. The existing deep read is optional, runs separate Codex calls and can consume substantial quota. Use `--dry-run` first. Obsidian remains opt-in.
 
-## Agents
+The [quality gates](.claude/rules/quality.md) use critic results in the research journal. Commit, PR and submission thresholds remain 80, 90 and 95. Submission also requires coverage, component floors, replication, coherence and understanding checks. Scores alone cannot establish research validity.
 
-25 agents. Workers are paired with critics that can't edit files, creators can't score themselves, and a disagreement that survives 3 rounds escalates. Judgment-heavy roles run at `high` effort and narrow checkers at `low`.
+## Update an existing paper
 
-| Phase | Worker | Critic |
-|-------|--------|--------|
-| Discovery | Librarian | librarian-critic |
-| Discovery | Explorer | explorer-critic |
-| Strategy | Strategist | strategist-critic (gives a verdict, e.g. SOUND / MAJOR ISSUES) |
-| Strategy | Theorist | theorist-critic |
-| Execution | Coder | coder-critic |
-| Execution | Data-engineer | coder-critic |
-| Paper | Writer | writer-critic |
-| Paper audit | coherence-finder (one per check group) | coherence-skeptic, coherence-consolidator |
-| Understanding | Explainer | — (your quiz is the check) |
-| Peer Review | Editor + domain-referee + methods-referee | — |
-| Presentation | Storyteller | storyteller-critic |
-| Infrastructure | Orchestrator, Verifier, Guide-writer | — |
-
----
-
-## Peer Review
-
-`/review --peer [journal]` simulates a full journal submission:
-
-1. Editor desk review — novelty check via web search, decides desk reject or send out
-2. Two blind referees with intellectual dispositions (Structuralist, Credibility, Measurement, Policy, Theory, Skeptic) weighted by journal culture. In round 1 they read a fenced copy of the manuscript, away from earlier verdicts.
-3. Independent scored reports — every major comment includes "what would change my mind"
-4. Editorial decision — FATAL / ADDRESSABLE / TASTE classification, MUST / SHOULD / MAY action items
-
-Additional modes:
-- `--stress` — adversarial referees for pre-submission battle testing
-- `--peer --r2` — R&R second round with referee memory
-- Max 3 rounds, then the editor's patience runs out
-
-34 journal profiles across economics and adjacent fields.
-
----
-
-## HTML Dashboard
-
-`/dashboard` generates a self-contained HTML dashboard of your entire project — sections, data, scripts, quality scores, review history. No server, no dependencies. Double-click to open. It runs `scripts/generate_dashboard.py` for the skeleton, which you can also run directly:
+Use `/tools upgrade` or `$tools upgrade`. Keep a separate clean template checkout at the desired revision. From a clean paper repository on a review branch, substitute the last accepted template commit for `OLD_REV`.
 
 ```bash
-python3 scripts/generate_dashboard.py
+python3 ../clo-author/scripts/update_template.py OLD_REV
+# After reviewing the preview
+python3 ../clo-author/scripts/update_template.py OLD_REV --apply
+git diff --cached
 ```
 
-Detail reports drill down into individual components:
+Only matching infrastructure and safe additions are staged. No history merge, deletions or automatic commit. Review skipped custom files, settings, profiles, ignore rules and retired paths manually. If the baseline is unknown, compare manually. Run the checks below before accepting changes, then record the new template commit.
+
+## Checks
 
 ```bash
-python3 scripts/generate_html_report.py peer-review [files...]
-python3 scripts/generate_html_report.py code-audit [files...]
-python3 scripts/generate_html_report.py strategy-review [files...]
-python3 scripts/generate_html_report.py quality-gate [files...]
-python3 scripts/generate_html_report.py literature [files...]
+python3 scripts/check_scaffold.py
+python3 scripts/test_hooks.py
+python3 scripts/test_scripts.py
 ```
 
-Self-contained HTML with dark mode, collapsible sections, and print support. Works on `file://`.
+In the **template checkout only**, run `python3 scripts/test_template.py` against committed HEAD. It makes disposable Git projects, calculates a synthetic loan spread, tests a failed run and recovery, and exercises update conflicts. Agent handoffs use simulated edits and real scripts. These tests never call a model.
 
----
+For a live smoke test use a disposable paper. Check Claude's `/memory` and Codex's `/skills`. In Claude save a synthetic T1 result and T2 question with `/checkpoint`. Start a fresh Codex session, ask for both details without supplying them, resolve T2 and use `$checkpoint`. Confirm a fresh Claude session sees the new state and neither repeats T1.
 
-## Quality Gates
-
-`scripts/score.py` computes a weighted aggregate from each critic's latest entry in the research journal. The weights and thresholds live in one file, `quality-gates.json`.
-
-| Score | Gate |
-|-------|------|
-| 80 | Commit allowed (passes with a notice before any critic has scored) |
-| 90 | PR allowed |
-| 95 | Submission allowed: every component ≥ 80, `verify.py` passes, and you have passed the `/explain` quiz for every script behind a table or figure (INV-26) |
-
-Other scripts handle the mechanical checks: `pipeline.py` checks each agent's inputs and outputs, `verify.py` the verifier's checks, `paper_coherence.py` the paper's internal consistency, and `check_scaffold.py` the scaffold itself. A git pre-commit gate runs them on every commit.
-
----
-
-## Project Structure
-
-```
-your-project/
-├── CLAUDE.md                    # Project config (fill in placeholders)
-├── .claude/                     # Agents, skills, rules, hooks
-├── paper/                       # LaTeX manuscript (source of truth)
-│   ├── main.tex
-│   ├── preambles/header.tex     # House-style preamble (\input{preambles/header})
-│   ├── sections/
-│   ├── figures/
-│   ├── tables/
-│   ├── talks/
-│   └── replication/
-├── data/                        # Raw and cleaned datasets
-├── scripts/                     # Your analysis code (R, Python, Julia) + the scaffold's gate scripts
-├── .githooks/                   # Pre-commit gate (scripts/install-hooks.sh turns it on)
-├── quality_reports/             # Reviews, research journal, plans, traces
-├── templates/html/              # HTML report design system
-└── explorations/                # Research sandbox
-```
-
----
-
-## Prerequisites
-
-| Tool | Install |
-|------|---------|
-| [Claude Code](https://code.claude.com/docs) 2.1.295 or later | see the docs |
-| Python 3 | runs the hooks and the gate scripts |
-| XeLaTeX | [TeX Live](https://tug.org/texlive/) or [MacTeX](https://tug.org/mactex/) |
-| R | [r-project.org](https://www.r-project.org/) |
-
-Optional: Julia, [Quarto](https://quarto.org), [gh CLI](https://cli.github.com/), and the [Codex CLI](https://github.com/openai/codex) for `/deepread`.
-
-After cloning, run `scripts/install-hooks.sh` once. It points git at `.githooks/`, whose pre-commit
-check blocks commits that break the scaffold's own references, fail the hook or script tests, or add
-analysis scripts with `setwd()`, absolute paths, and similar INV-14/15/16/19 violations. Bypass with
-`SKIP_GATE=1 git commit ...` and say why in the message.
-
----
-
-## Upgrading
-
-Run `/tools upgrade` from within Claude Code. It shows you the plan before changing anything, then:
-
-- replaces `.claude/`, keeping your domain profile, custom journal profiles, `settings.local.json`, and anything you added to `settings.json` (moved into `settings.local.json`)
-- replaces the scaffold's own scripts in `scripts/`, meaning the files marked `clo-author: infrastructure`, and `.githooks/`
-- leaves your paper, analysis scripts, data, and bibliography alone
-- runs `check_scaffold.py` and the hook tests before reporting
-
----
-
-## This is a Scaffold
-
-Every output needs human review. Claude plans and executes; you decide what ships. The peer review catches structural issues but doesn't replicate actual referee expertise. Quality scores flag problems but don't measure publishability. The writer produces drafts, not final prose. `/explain` exists so you can defend every result an agent produced.
-
----
-
-## Origin
-
-Maintained by [Hugo Sant'Anna](https://hsantanna.org) at UAB. Originally forked from Pedro H. C. Sant'Anna's [claude-code-my-workflow](https://github.com/pedrohcgs/claude-code-my-workflow) in February 2026; developed independently since.
-
-MIT License — see [LICENSE](LICENSE).
+Adapted from [Hugo Sant'Anna's Clo-Author](https://github.com/hugosantanna/clo-author). [MIT license](LICENSE).

@@ -44,7 +44,7 @@ KNOWN_TOOLS = {
     "Task", "Agent", "Skill", "NotebookEdit", "TodoWrite", "AskUserQuestion", "LSP", "Monitor",
 }
 SKILL_MAX_LINES = 500
-# Lines of CLAUDE.md plus every .claude/rules/*.md without `paths:` frontmatter. Everything here
+# Lines of AGENTS.md and CLAUDE.md plus every .claude/rules/*.md without `paths:` frontmatter. Everything here
 # loads into every session, and Claude Code's docs put the adherence limit near 200 lines per file.
 ALWAYS_LOADED_BUDGET = 700
 PATH_RE = re.compile(r"`((?:\.claude|scripts|templates)/[^`\s]+)`")
@@ -132,7 +132,21 @@ def check(root: Path) -> List[Problem]:
             probs.append(("ERROR", "tools", f"{rel}: allowed-tools has Task but not Agent (Task is the old name)"))
 
     # paths referenced from the scaffold
-    sources = [root / "CLAUDE.md"] + sorted(claude.rglob("*.md"))
+    instructions = [root / "CLAUDE.md", root / "AGENTS.md"]
+    if not all(p.is_file() for p in instructions) or "@AGENTS.md" not in instructions[0].read_text(encoding="utf-8"):
+        probs.append(("ERROR", "instructions", "CLAUDE.md must import the root AGENTS.md"))
+    adapters = sorted((root / ".agents" / "skills").glob("*/SKILL.md"))
+    for entry in adapters:
+        name = entry.parent.name
+        body = entry.read_text(encoding="utf-8")
+        fm = frontmatter(body)
+        target = f".claude/skills/{name}/SKILL.md"
+        if fm.get("name") != name or not fm.get("description") or target not in body:
+            probs.append(("ERROR", "skills", f"{entry.relative_to(root)}: check name, description and target"))
+    if not adapters:
+        probs.append(("ERROR", "skills", "no Codex project skills found"))
+    # Full release parity is checked in test_template.py. Projects can add local skills.
+    sources = instructions + adapters + sorted(claude.rglob("*.md"))
     for src in sources:
         if not src.exists() or "archive" in src.parts:
             continue
@@ -201,7 +215,7 @@ def check(root: Path) -> List[Problem]:
             probs.append(("ERROR", "hooks", f"{hook.relative_to(root)} reads CLAUDE_TOOL_* env vars; hook input arrives as JSON on stdin"))
 
     # always-loaded budget
-    total = (root / "CLAUDE.md").read_text(errors="replace").count("\n") if (root / "CLAUDE.md").exists() else 0
+    total = sum(p.read_text(encoding="utf-8").count("\n") for p in instructions if p.exists())
     for rule in sorted((claude / "rules").glob("*.md")):
         text = rule.read_text(errors="replace")
         if "paths" not in frontmatter(text):

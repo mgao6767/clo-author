@@ -4,12 +4,12 @@
 HOW TO USE: Fill this in manually OR let /discover (interactive interview) generate it.
 All agents read this file to calibrate their field-specific behavior.
 Delete sections that don't apply. Add sections specific to your field.
-If no field is specified, agents default to applied economics.
+If no field is specified, use the field in root MEMORY.md.
 -->
 
 ## Field
 
-**Primary:** [e.g., Health Economics, Labor Economics, Development, IO, Public Finance]
+**Primary:** [e.g., Banking, Corporate Finance, Financial Intermediation, Applied Economics]
 **Adjacent subfields:** [e.g., Labor, Public, IO — fields whose methods and journals overlap]
 
 ---
@@ -21,7 +21,7 @@ If no field is specified, agents default to applied economics.
 | Tier | Journals |
 |------|----------|
 | Top-5 | AER, Econometrica, JPE, QJE, REStud |
-| Top field | [e.g., JHE, RAND JE, AEJ:EP, AEJ:Applied] |
+| Top field | [e.g., JF, JFE, RFS, AEJ:Applied] |
 | Strong field | [e.g., Health Affairs, AJHE, JPubE, JHR] |
 | Specialty | [e.g., Medical Care, Health Services Research] |
 
@@ -33,7 +33,7 @@ If no field is specified, agents default to applied economics.
 
 | Dataset | Type | Access | Notes |
 |---------|------|--------|-------|
-| [e.g., CPS] | [survey/admin/panel] | [public/restricted] | [key strengths and limitations] |
+| [e.g., Call Reports] | [survey/admin/panel] | [public/restricted] | [key strengths and limitations] |
 
 ---
 

@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _hooklib import run  # noqa: E402
+from _hooklib import find_active_plan, run  # noqa: E402
 
 
 def get_session_dir() -> Path:
@@ -48,25 +48,6 @@ def read_pre_compact_state() -> dict | None:
         return state
     except (json.JSONDecodeError, OSError):
         return None
-
-
-def find_active_plan(project_dir: Path) -> dict | None:
-    """Most recent plan that is not marked COMPLETED."""
-    plans_dir = project_dir / "quality_reports" / "plans"
-    if not plans_dir.exists():
-        return None
-    plan_files = sorted(plans_dir.glob("*.md"), key=lambda f: f.stat().st_mtime, reverse=True)
-    for plan_file in plan_files[:3]:
-        content = plan_file.read_text(errors="replace")
-        if "COMPLETED" in content.upper():
-            continue
-        next_task = None
-        for line in content.splitlines():
-            if "- [ ]" in line:
-                next_task = line.replace("- [ ]", "").strip()
-                break
-        return {"path": str(plan_file.relative_to(project_dir)), "next_task": next_task}
-    return None
 
 
 def summarize_pipeline_state(project_dir: Path) -> list[str]:
@@ -100,7 +81,7 @@ def latest_session_entry(project_dir: Path) -> list[str]:
     path = project_dir / "SESSION_REPORT.md"
     if not path.exists():
         return []
-    text = path.read_text(errors="replace")
+    text = path.read_text(encoding="utf-8", errors="replace")
     entries = re.split(r"(?m)^## ", text)
     if len(entries) < 2:
         return []
@@ -129,10 +110,10 @@ def body(hook) -> None:
 
     out = [f"[Context restored after {source}]"]
     if plan:
-        out.append(f"Active plan: {plan['path']}")
-        if plan["next_task"]:
-            out.append(f"  Next unchecked task: {plan['next_task']}")
-    if saved and saved.get("decisions"):
+        out.append(f"Active plan: {plan['plan_path']} ({plan['status']})")
+        if plan["current_task"]:
+            out.append(f"  Next unchecked task: {plan['current_task']}")
+    if saved and saved.get("decisions") and saved.get("plan_path") == (plan or {}).get("plan_path"):
         out.append("Decisions recorded before compaction:")
         out += [f"  - {d}" for d in saved["decisions"][-3:]]
     if pipeline:
@@ -141,7 +122,7 @@ def body(hook) -> None:
     if session:
         out.append("SESSION_REPORT.md:")
         out += session
-    out.append("Read the active plan and check `git status` before continuing.")
+    out.append("Read root MEMORY.md and the named plan. Check git status, approvals and outputs before continuing.")
     print("\n".join(out))
     hook.acted(f"restored after {source}")
 

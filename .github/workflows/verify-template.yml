@@ -30,21 +30,37 @@ jobs:
         if: success() || failure()
         run: |
           mkdir -p "$RUNNER_TEMP/clients" "$RUNNER_TEMP/codex-home" "$RUNNER_TEMP/claude-home"
-          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/clients" @openai/codex@0.180.0 @anthropic-ai/claude-agent-sdk@latest
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/clients" @openai/codex@0.180.0 @anthropic-ai/claude-agent-sdk@0.3.358
           npm ls --prefix "$RUNNER_TEMP/clients" --depth=0
+      - name: Prepare shared synthetic paper in an independent repository
+        run: |
+          mkdir "$RUNNER_TEMP/Loan spreads"
+          git archive HEAD | tar -xf - -C "$RUNNER_TEMP/Loan spreads"
+          cd "$RUNNER_TEMP/Loan spreads"
+          git init -q -b main
+          git config user.name Fixture
+          git config user.email fixture@example.org
+          bash scripts/install-hooks.sh
+          git add .
+          git commit -qm "Start loan spreads"
+          test "$(git rev-list --count HEAD)" = 1
+          test -z "$(git remote)"
+          sed -i 's/\[Working title\]/Loan spreads/; s@Active plan: none@Active plan: quality_reports/plans/spreads.md@' MEMORY.md
+          printf 'Status: APPROVED\n- [x] T1 gap = 25 bp\n- [ ] T2 confirm units\n' > quality_reports/plans/spreads.md
       - name: Verify Codex project instructions and skill catalog
         if: success() || failure()
         run: |
+          cd "$RUNNER_TEMP/Loan spreads"
           export CODEX_HOME="$RUNNER_TEMP/codex-home"
           export PATH="$RUNNER_TEMP/clients/node_modules/.bin:$PATH"
           printf '[projects."%s"]\ntrust_level = "trusted"\n' "$PWD" > "$CODEX_HOME/config.toml"
           codex debug prompt-input > "$RUNNER_TEMP/prompt.json"
           timeout 60s python3 - "$RUNNER_TEMP/prompt.json" <<'PY'
-          import json, pathlib, subprocess, sys
+          import base64, json, pathlib, subprocess, sys
           prompt = str(json.loads(pathlib.Path(sys.argv[1]).read_text()))
           expected = {p.parent.name for p in pathlib.Path(".agents/skills").glob("*/SKILL.md")}
           print("Skill names in prompt:", sorted(n for n in expected if n in prompt))
-          print("Catalog paths in prompt:", sorted(n for n in expected if f".agents/skills/{n}/SKILL.md" in prompt))
+          assert all(n in prompt for n in ("checkpoint", "discover", "analyze"))
           assert "# Clo-Author research instructions" in prompt
           client = subprocess.Popen(["codex", "app-server"], stdin=subprocess.PIPE,
                                     stdout=subprocess.PIPE, text=True)
@@ -68,6 +84,20 @@ jobs:
               names = {s["name"] for s in result["skills"] if s["enabled"] and s["scope"] == "repo"}
               print("Enabled project skills:", sorted(names))
               assert expected == names, expected ^ names
+              def read(path, index):
+                  data = rpc("fs/readFile", {"path":str(path.resolve())}, index)
+                  return base64.b64decode(data["dataBase64"]).decode()
+              def write(path, text, index):
+                  body = base64.b64encode(text.encode()).decode()
+                  rpc("fs/writeFile", {"path":str(path.resolve()),"dataBase64":body},index)
+              mem = pathlib.Path('MEMORY.md')
+              text = read(mem,3)
+              plan = pathlib.Path(text.split('- Active plan: ')[1].splitlines()[0])
+              prior = read(plan,4)
+              assert 'Loan spreads' in text and '[x] T1 gap = 25 bp' in prior
+              write(plan,prior.replace('[ ] T2 confirm units','[x] T2 confirmed 0.25 pp') + '- [ ] T3 check sample\n',5)
+              write(mem,text.replace('Next action:','Next action: T3 check sample'),6)
+              print("Codex read T1, wrote T2 and saved the next action in the shared memory.")
           finally:
               client.stdin.close()
               client.wait(timeout=10)
@@ -75,6 +105,7 @@ jobs:
       - name: Verify Claude Code imports, skills and agents without sending a prompt
         if: success() || failure()
         run: |
+          cd "$RUNNER_TEMP/Loan spreads"
           export CLAUDE_CONFIG_DIR="$RUNNER_TEMP/claude-home"
           export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
           cat > "$RUNNER_TEMP/clients/check.mjs" <<'JS'
@@ -102,9 +133,42 @@ jobs:
             console.log('Memory files',memory);
             console.log('Project commands',skills.filter(n=>commands.includes(n)));
             console.log('Missing skills',missingSkills,'missing agents',missingRoles);
+            const brief = await session.readFile("MEMORY.md");
+            assert(brief?.contents.includes("Next action: T3 check sample"),"shared memory");
+            const active = brief.contents.split("- Active plan: ")[1].split("\n")[0];
+            const plan = await session.readFile(active);
+            assert(plan?.contents.includes("[x] T1 gap = 25 bp"),"prior finding");
+            assert(plan?.contents.includes("[x] T2 confirmed 0.25 pp"),"new result");
+            assert(plan?.contents.includes("[ ] T3 check sample"),"open task");
+            console.log('Claude Code read the updated memory, both results and the pending check.');
             assert.deepEqual(missingRoles,[]);
             assert.deepEqual(missingSkills,[]);
             assert(memory.includes('AGENTS.md') && memory.includes('CLAUDE.md'));
           } finally {end();session.close();}
           JS
           timeout 70s node "$RUNNER_TEMP/clients/check.mjs"
+
+  windows:
+    if: github.repository == 'mgao6767/clo-author'
+    runs-on: windows-latest
+    timeout-minutes: 8
+    env:
+      PYTHONUTF8: '1'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Windows scaffold validation
+        run: python scripts/check_scaffold.py
+      - name: Windows hook and guard tests
+        if: success() || failure()
+        run: python scripts/test_hooks.py -v
+      - name: Windows research gates
+        if: success() || failure()
+        run: python scripts/test_scripts.py -v
+      - name: Windows disposable finance project
+        if: success() || failure()
+        run: python scripts/test_template.py -v

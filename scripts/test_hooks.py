@@ -80,16 +80,16 @@ def test_post_edit_lint() -> None:
     script = p / "scripts" / "a.R"
     script.parent.mkdir()
     script.write_text('setwd("/Users/x")\nlibrary(dplyr)\n')
-    code, out, _ = run_hook("post-edit-lint.py", {"hook_event_name": "PostToolUse", "tool_input": {"file_path": str(script)}}, p)
+    code, out, err = run_hook("post-edit-lint.py", {"hook_event_name": "PostToolUse", "tool_input": {"file_path": str(script)}}, p)
     ctx = json.loads(out)["hookSpecificOutput"]["additionalContext"] if out.strip() else ""
-    check("findings reach Claude as additionalContext", code == 0 and "setwd" in ctx, out[:200])
+    check("findings reach Claude as additionalContext", code == 0 and "setwd" in ctx, err or out[:200])
 
     clean = p / "scripts" / "b.R"
     clean.write_text("library(here)\nx <- 1\n")
-    code, out, _ = run_hook("post-edit-lint.py", {"tool_input": {"file_path": str(clean)}}, p)
-    check("clean script: silent, logged as acted", code == 0 and not out.strip() and last_log(p).get("outcome") == "acted")
+    code, out, err = run_hook("post-edit-lint.py", {"tool_input": {"file_path": str(clean)}}, p)
+    check("clean script: silent, logged as acted", code == 0 and not out.strip() and last_log(p).get("outcome") == "acted", err or out[:200])
 
-    code, out, _ = run_hook("post-edit-lint.py", {"tool_input": {"file_path": str(p / "notes.txt")}}, p)
+    code, out, err = run_hook("post-edit-lint.py", {"tool_input": {"file_path": str(p / "notes.txt")}}, p)
     check("non-script: silent skip", code == 0 and not out.strip() and last_log(p).get("outcome") == "skipped")
 
     expect_error("missing tool_input.file_path", "post-edit-lint.py", {"tool_input": {}})

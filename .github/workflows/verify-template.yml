@@ -165,7 +165,9 @@ jobs:
         run: python scripts/check_scaffold.py
       - name: Windows hook and guard tests
         if: success() || failure()
-        run: python scripts/test_hooks.py -v
+        run: |
+          python -c 'import shutil; print("Windows CLI paths", [shutil.which(cmd) for cmd in ("git.exe","bash.exe","sh.exe")])'
+          python scripts/test_hooks.py -v
       - name: Windows research gates
         if: success() || failure()
         run: python scripts/test_scripts.py -v

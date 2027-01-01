@@ -1,0 +1,46 @@
+name: Verify research template
+on:
+  push:
+    branches: [research-template]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.repository == 'mgao6767/clo-author'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check instructions and workflow references
+        run: python3 scripts/check_scaffold.py
+      - name: Exercise Claude hook payloads
+        if: success() || failure()
+        run: python3 scripts/test_hooks.py -v
+      - name: Check pipeline, scoring, coherence and gates
+        if: success() || failure()
+        run: python3 scripts/test_scripts.py -v
+      - name: Create loan-spread projects and exercise handoffs and upgrades
+        if: success() || failure()
+        run: python3 scripts/test_template.py -v
+      - name: Verify Codex instruction and skill discovery without inference
+        if: success() || failure()
+        run: |
+          export CODEX_HOME="$(mktemp -d)"
+          npx --yes @openai/codex@0.180.0 debug prompt-input > "$RUNNER_TEMP/prompt.json"
+          python3 - "$RUNNER_TEMP/prompt.json" <<'PY'
+          import json, pathlib, sys
+          prompt = str(json.loads(pathlib.Path(sys.argv[1]).read_text()))
+          assert "# Clo-Author research instructions" in prompt
+          found = [s.parent.name for s in pathlib.Path(".agents/skills").glob("*/SKILL.md") if str(s) in prompt]
+          print("Discovered", sorted(found))
+          assert {"discover", "analyze", "checkpoint"} <= set(found)
+          PY
+      - name: Check Claude settings without inference
+        if: success() || failure()
+        run: |
+          export CLAUDE_CONFIG_DIR="$(mktemp -d)"
+          npx --yes @anthropic-ai/claude-code@latest doctor
